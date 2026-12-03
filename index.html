@@ -1,0 +1,3091 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Armario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #E7EBE6; --surface: #F6F8F4; --ink: #17201D; --muted: #56635F; --line: #C9D1CB;
+  --mat: #2D5A4D; --mat-deep: #244A3F; --chalk: #F1EEE3; --dummy: #EAE6D8;
+  --tape: #F2C12E; --tape-ink: #2B2203; --pin: #E5553B; --danger: #B5372E;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body: "Instrument Sans", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #101614; --surface: #19211E; --ink: #E7ECE8; --muted: #9BA9A3; --line: #2D3A35;
+    --mat: #234A3F; --mat-deep: #1B3A32; --danger: #F0837A;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101614; --surface: #19211E; --ink: #E7ECE8; --muted: #9BA9A3; --line: #2D3A35;
+  --mat: #234A3F; --mat-deep: #1B3A32; --danger: #F0837A;
+}
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 16px/1.45 var(--body);
+  padding-bottom: 76px;
+}
+h1, h2, h3 { font-family: var(--display); margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: 1.7rem; font-weight: 800; font-stretch: 85%; }
+h2 { font-size: 1.3rem; font-weight: 700; }
+h3 { font-size: 1rem; font-weight: 600; }
+h2:focus { outline: none; }
+p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--tape); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px 10px; }
+
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  background: var(--surface); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.tabs a {
+  display: grid; place-items: center; min-height: 58px;
+  color: var(--muted); text-decoration: none; font-weight: 600;
+  border-top: 3px solid transparent; margin-top: -1px;
+}
+.tabs a[aria-current="page"] { color: var(--ink); border-top-color: var(--tape); }
+
+.layout { display: grid; gap: 14px; padding: 0 12px; }
+.stage {
+  position: relative; background: var(--mat); border-radius: 18px; overflow: hidden;
+  display: flex; flex-direction: column;
+  height: min(62vh, 600px); height: min(62svh, 600px);
+}
+#fig { flex: 1; min-height: 0; }
+.stage svg { display: block; width: 100%; height: 100%; }
+.stage .nota { padding: 10px 16px 12px; color: var(--chalk); font-size: .92rem; line-height: 1.35; background: var(--mat-deep); }
+#fig3 { flex: 1; min-height: 0; position: relative; }
+#fig3 canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; outline-offset: -4px; }
+#fig3 canvas:active { cursor: grabbing; }
+.pista { position: absolute; left: 14px; bottom: 10px; color: var(--chalk); opacity: .75; font-size: .82rem; pointer-events: none; }
+.modo { position: absolute; top: 10px; right: 10px; display: flex; gap: 2px; padding: 3px; border-radius: 11px; background: rgba(0, 0, 0, .3); }
+.modo button { min-width: 50px; min-height: 38px; border: 0; border-radius: 8px; background: none; color: var(--chalk); font-weight: 600; }
+.modo button[aria-pressed="true"] { background: var(--chalk); color: #17201D; }
+.gira { position: absolute; right: 10px; top: 64px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: rgba(0, 0, 0, .3); color: var(--chalk); font-weight: 600; }
+.gira[aria-pressed="true"] { background: var(--chalk); color: #17201D; }
+.cuerpo { fill: var(--dummy); }
+.fantasma .cuerpo { fill: currentColor; opacity: .13; }
+
+.panel { display: grid; gap: 18px; align-content: start; }
+.bloque { display: grid; gap: 12px; }
+.sub { color: var(--muted); font-size: .9rem; }
+
+.huecos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hueco {
+  display: grid; grid-template-columns: 46px 1fr; align-items: center; gap: 10px; text-align: left;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; min-height: 64px;
+}
+.hueco .mini, .hueco .vacio { width: 46px; height: 46px; }
+.vacio { border: 1.5px dashed var(--line); border-radius: 8px; }
+.hueco b { display: block; font-weight: 600; font-size: .95rem; line-height: 1.2; overflow-wrap: anywhere; }
+.hueco small { color: var(--muted); font-size: .8rem; }
+
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; min-height: 46px; font-size: .92rem; font-weight: 500; color: var(--muted); border-left: 1px solid var(--line); }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+
+.fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.num { font-family: var(--display); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.15rem; }
+input[type="range"] { width: 100%; accent-color: var(--tape); height: 32px; margin: 0; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 50px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--surface); font-weight: 600;
+}
+.btn.primario { background: var(--tape); color: var(--tape-ink); border-color: transparent; }
+.btn.ancho { width: 100%; }
+.btn.peligro { color: var(--danger); background: none; border-color: transparent; }
+.btn:disabled { opacity: .5; cursor: default; }
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.rejilla { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.carta { display: grid; gap: 6px; }
+.carta-img {
+  position: relative; aspect-ratio: 1; width: 100%; padding: 0; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+}
+.carta-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.carta-img .mini { width: 100%; height: 100%; }
+.carta-img img + .mini { position: absolute; right: 4px; bottom: 4px; width: 42%; height: 42%; background: var(--surface); border-radius: 8px; border: 1px solid var(--line); }
+.carta-img.fig { aspect-ratio: 3 / 5; background: var(--mat); border-color: transparent; }
+.carta-img.fig[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--tape); }
+.aviso { position: absolute; left: 6px; top: 6px; background: var(--tape); color: var(--tape-ink); font-size: .72rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+.hueco:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.lote li { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+.lote b { display: block; font-size: .95rem; line-height: 1.2; overflow-wrap: anywhere; }
+.lote small { color: var(--muted); font-size: .84rem; }
+.lote small.mal { color: var(--danger); }
+.mini-foto { width: 52px; height: 52px; border-radius: 8px; overflow: hidden; background: var(--line); display: block; }
+.mini-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: .9rem; color: var(--muted); }
+.check input { width: 22px; height: 22px; flex: none; accent-color: var(--tape); margin: 0; }
+.tips { font-size: .9rem; color: var(--muted); }
+.tips summary { font-weight: 600; color: var(--ink); min-height: 36px; display: flex; align-items: center; cursor: pointer; }
+.tips ul { margin: 4px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { min-height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: .88rem; font-weight: 600; color: var(--muted); }
+.chips button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+#rc-piezas button { border-color: var(--c); }
+#rc-piezas button[aria-pressed="true"] { background: var(--c); color: #17201D; border-color: var(--c); }
+.dos-seg { grid-template-columns: 1fr 1fr; }
+.rc { position: relative; border-radius: 12px; overflow: hidden; background: #000; line-height: 0; }
+.rc img { width: 100%; height: auto; display: block; }
+.rc svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.rc .asa { cursor: grab; }
+.marcas { display: grid; gap: 8px; }
+.marcas .check { color: var(--ink); align-items: center; }
+.estrella { position: absolute; right: 6px; top: 4px; color: var(--tape); font-size: 1.1rem; line-height: 1; text-shadow: 0 0 2px #000; }
+.carta.fuera .carta-img { opacity: .5; }
+.alerta { color: var(--danger); font-weight: 600; }
+.pasos { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
+.diario { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .92rem; color: var(--muted); }
+.diario b { color: var(--ink); margin-right: 6px; }
+.plan li { display: grid; grid-template-columns: 76px 1fr; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+.plan .pl-fig { display: block; width: 76px; height: 120px; background: var(--mat); border-radius: 8px; overflow: hidden; }
+.plan .pl-fig .mini { width: 100%; height: 100%; }
+.plan b { display: block; }
+.plan small { display: block; color: var(--muted); font-size: .84rem; margin-bottom: 6px; }
+.plan .probar { border: 1px solid var(--line); background: none; border-radius: 9px; min-height: 36px; padding: 0 12px; font-size: .85rem; font-weight: 600; }
+.campo input[type="search"] { min-height: 46px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); padding: 0 12px; font-size: 1rem; width: 100%; }
+.carta-n small { display: block; font-weight: 400; font-size: .8rem; color: var(--muted); }
+.carta-n { font-weight: 600; font-size: .9rem; line-height: 1.2; min-height: 3.4em; overflow-wrap: anywhere; }
+.carta .probar { border: 1px solid var(--line); background: none; border-radius: 9px; min-height: 36px; font-size: .85rem; font-weight: 600; }
+.carta .probar[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+.medida { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.medida:last-of-type { border-bottom: 0; }
+.paso { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-size: 1.2rem; line-height: 1; flex: none; }
+.medida .ctl { display: flex; align-items: center; gap: 10px; }
+
+dialog {
+  border: 0; padding: 0; color: var(--ink); background: var(--bg);
+  width: 100%; max-width: 520px; max-height: 90%; margin: auto auto 0; border-radius: 20px 20px 0 0;
+}
+dialog::backdrop { background: rgba(8, 14, 12, .55); }
+.hoja { display: grid; gap: 14px; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); }
+.campo { display: grid; gap: 5px; font-size: .9rem; font-weight: 500; }
+.campo input[type="text"], .campo select {
+  min-height: 46px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); padding: 0 12px; font-size: 1rem; width: 100%;
+}
+.campo input[type="color"] { width: 100%; height: 46px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); padding: 4px; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.vista-previa { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; }
+.vista-previa .caja { width: 96px; height: 96px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.vista-previa .caja .mini, .vista-previa .caja img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.estado { font-size: .88rem; color: var(--muted); min-height: 1.3em; }
+.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lista button {
+  width: 100%; display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: center; text-align: left;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; min-height: 60px; font-weight: 600;
+}
+.lista button span { display: block; line-height: 1.25; }
+.lista button small { display: block; font-weight: 400; font-size: .84rem; color: var(--muted); }
+.lista .titulo { margin-top: 10px; display: grid; gap: 2px; }
+.lista .idea { display: grid; gap: 4px; }
+.lista .idea button { border-style: dashed; }
+.comprar { justify-self: end; font-size: .88rem; font-weight: 600; color: var(--ink); padding: 6px 4px; }
+.lista button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.lista .mini, .lista .vacio { width: 48px; height: 48px; }
+
+@media (min-width: 880px) {
+  body { padding-bottom: 0; }
+  .top { padding: 18px 28px 14px; }
+  .tabs { position: static; display: flex; gap: 6px; background: none; border: 0; padding: 0; }
+  .tabs a { min-height: 42px; padding: 0 16px; border-top: 0; border-bottom: 3px solid transparent; margin: 0; }
+  .tabs a[aria-current="page"] { border-bottom-color: var(--tape); }
+  .layout { grid-template-columns: minmax(340px, 1fr) minmax(360px, 480px); gap: 28px; padding: 0 28px 28px; align-items: start; }
+  .stage { position: sticky; top: 16px; height: calc(100vh - 110px); max-height: 860px; min-height: 480px; display: flex !important; }
+  dialog { margin: auto; border-radius: 20px; }
+}
+@media (max-width: 879px) {
+  body[data-vista="armario"] .stage { display: none; }
+  body[data-vista="medidas"] .stage {
+    position: sticky; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 5;
+    height: 44vh; height: 44svh; box-shadow: 0 10px 0 4px var(--bg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage .prenda { animation: poner .28s ease-out; }
+  @keyframes poner { from { opacity: 0; transform: translateY(-1.5px); } }
+}
+</style>
+</head>
+<body data-vista="probador">
+<header class="top">
+  <h1>Armario</h1>
+  <nav class="tabs" aria-label="Secciones">
+    <a href="#probador">Probador</a>
+    <a href="#armario">Armario</a>
+    <a href="#medidas">Medidas</a>
+  </nav>
+</header>
+
+<main class="layout">
+  <section class="stage" aria-label="Maniquí">
+    <div id="fig"></div>
+    <div id="fig3" hidden>
+      <canvas id="lienzo3" tabindex="0" role="img" aria-label="Maniquí en 3D. Arrastra o usa las flechas izquierda y derecha para girarlo."></canvas>
+      <span class="pista">Arrastra para girar</span>
+    </div>
+    <button class="gira" id="gira" hidden>Ver espalda</button>
+    <div class="modo" id="modo" role="group" aria-label="Vista del maniquí" hidden>
+      <button data-modo="2d">2D</button><button data-modo="3d">3D</button>
+    </div>
+    <p class="nota" id="nota" hidden></p>
+  </section>
+
+  <section class="panel" id="v-probador">
+    <div class="bloque">
+      <h2>Lo que llevas</h2>
+      <div class="huecos" id="huecos"></div>
+      <button class="btn ancho" id="guardar-outfit" disabled>Guardar este outfit</button>
+      <button class="btn ancho" id="hoy" disabled>Hoy me pongo esto</button>
+    </div>
+    <div class="bloque">
+      <h2>¿Qué me pongo?</h2>
+      <div class="seg" id="ocasion" role="group" aria-label="Ocasión"></div>
+      <div>
+        <div class="fila"><label for="temp">Temperatura en la calle</label><span class="num" id="temp-v"></span></div>
+        <input type="range" id="temp" min="-5" max="38" step="1">
+      </div>
+      <button class="btn primario ancho" id="recomendar">Recomiéndame un outfit</button>
+      <button class="btn ancho" id="plan">Planear la semana</button>
+    </div>
+    <div class="bloque" id="diario-b" hidden>
+      <h2>Últimos días</h2>
+      <ul class="diario" id="diario"></ul>
+    </div>
+    <div class="bloque" id="guardados-b" hidden>
+      <h2>Outfits guardados</h2>
+      <ul class="rejilla" id="guardados"></ul>
+    </div>
+    <div class="bloque" id="vacio-probador" hidden>
+      <p class="sub">Tu armario está vacío. Añade tu primera prenda o carga unas de ejemplo para ver cómo quedan en el maniquí.</p>
+      <div class="acciones">
+        <button class="btn" data-accion="nueva">Añadir prenda</button>
+        <button class="btn" data-accion="ejemplos">Cargar prendas de ejemplo</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="v-armario" hidden>
+    <div class="fila">
+      <h2>Tu armario</h2>
+      <button class="btn primario" data-accion="nueva">Añadir prenda</button>
+    </div>
+    <label class="btn ancho" for="lote-fotos">Añadir varias con fotos</label>
+    <input type="file" id="lote-fotos" accept="image/*" multiple hidden>
+    <label class="check"><input type="checkbox" id="lote-pares"> Van por parejas: frente y espalda de cada prenda, en ese orden</label>
+    <label class="btn ancho" for="lote-video">Añadir desde un vídeo</label>
+    <input type="file" id="lote-video" accept="video/*" hidden>
+    <details class="tips"><summary>Cómo sacar buenas fotos</summary><ul>
+<li>Una prenda por foto, estirada y sin doblar las mangas.</li>
+<li>Sobre un fondo liso de otro color que la prenda: una sábana clara para ropa oscura, y al revés.</li>
+<li>Desde arriba y de frente, con la prenda entera dentro de la foto.</li>
+<li>Con buena luz, mejor de día y sin sombra tuya encima.</li>
+</ul></details>
+    <div class="bloque" id="filtros" hidden>
+      <label class="campo">Buscar<input type="search" id="f-q" placeholder="azul, vaquero, suéter, favorita…" autocomplete="off"></label>
+      <div class="chips" id="f-estado" role="group" aria-label="Filtrar"></div>
+      <label class="campo">Ordenar<select id="f-orden"><option value="recientes">Las más nuevas primero</option><option value="nombre">Por nombre</option><option value="color">Por color</option><option value="menos">Las que menos usas primero</option></select></label>
+    </div>
+    <div id="armario"></div>
+    <p class="sub" id="donde"></p>
+    <div class="acciones" id="pie-armario"></div>
+    <div class="bloque">
+      <h3>Copia de seguridad</h3>
+      <p class="sub">Guarda todo tu armario en un archivo, por si cambias de móvil o se borra.</p>
+      <div class="acciones">
+        <button class="btn" id="copia">Guardar una copia</button>
+        <label class="btn" for="copia-in">Recuperar una copia</label>
+        <input type="file" id="copia-in" accept=".json,application/json" hidden>
+      </div>
+      <p class="estado" id="copia-estado" role="status"></p>
+      <div class="acciones" id="copia-op" hidden>
+        <button class="btn" data-copia="sumar">Añadirla a lo que tengo</button>
+        <button class="btn peligro" data-copia="sustituir">Sustituir mi armario</button>
+      </div>
+      <button class="btn" data-ver-guia>Ver la guía de inicio</button>
+    </div>
+  </section>
+
+  <section class="panel" id="v-medidas" hidden>
+    <div class="bloque">
+      <h2>Tus medidas</h2>
+      <p class="sub">En centímetros. Los contornos se miden alrededor del cuerpo con cinta métrica; el maniquí cambia al momento.</p>
+    </div>
+    <div id="medidas"></div>
+  </section>
+</main>
+
+<dialog id="dlg-prenda" aria-labelledby="dp-titulo">
+  <div class="hoja">
+    <h2 id="dp-titulo" tabindex="-1" autofocus>Añadir prenda</h2>
+    <div class="vista-previa">
+      <div class="caja" id="dp-previa"></div>
+      <div class="bloque" style="gap:6px">
+        <label class="btn" for="dp-foto" id="dp-foto-btn">Hacer o elegir foto</label>
+        <input type="file" id="dp-foto" accept="image/*" hidden>
+        <label class="btn" for="dp-fotoB" id="dp-fotoB-btn">Foto de la espalda</label>
+        <input type="file" id="dp-fotoB" accept="image/*" hidden>
+        <p class="estado" id="dp-estado" role="status"></p>
+        <button class="btn" id="dp-recorte" hidden>Ajustar el recorte</button>
+      </div>
+    </div>
+    <details class="tips"><summary>Cómo sacar buenas fotos</summary><ul>
+<li>Una prenda por foto, estirada y sin doblar las mangas.</li>
+<li>Sobre un fondo liso de otro color que la prenda: una sábana clara para ropa oscura, y al revés.</li>
+<li>Desde arriba y de frente, con la prenda entera dentro de la foto.</li>
+<li>Con buena luz, mejor de día y sin sombra tuya encima.</li>
+</ul></details>
+    <label class="campo">Nombre<input type="text" id="dp-nombre" maxlength="60" placeholder="Camisa azul de rayas" autocomplete="off"></label>
+    <div class="dos">
+      <label class="campo">Tipo<select id="dp-tipo"></select></label>
+      <label class="campo">Color<input type="color" id="dp-color"></label>
+    </div>
+    <div class="dos">
+      <label class="campo">Dibujo<select id="dp-patron"><option value="liso">Liso</option><option value="rayas">Rayas</option><option value="cuadros">Cuadros</option><option value="foto">El de la foto</option></select></label>
+      <label class="campo" id="dp-corte-c">Corte<select id="dp-corte"><option value="ajustado">Ajustado</option><option value="regular">Regular</option><option value="holgado">Holgado</option><option value="boxy">Boxy (ancho y corto)</option><option value="oversize">Oversize (ancho y largo)</option></select></label>
+    </div>
+    <div class="dos">
+      <label class="campo">Cuánto abriga<select id="dp-abrigo"><option value="1">Poco</option><option value="2">Normal</option><option value="3">Mucho</option></select></label>
+      <label class="campo">Estilo<select id="dp-estilo"><option value="deportivo">Deportivo</option><option value="informal">Informal</option><option value="arreglado">Arreglado</option><option value="formal">Formal</option></select></label>
+    </div>
+    <label class="campo">Tejido<select id="dp-tejido"></select></label>
+    <div class="dos" id="dp-forma">
+      <label class="campo">Manga<select id="dp-manga"><option value="">Según el tipo</option><option value="corta">Corta</option><option value="larga">Larga</option><option value="sin">Sin mangas</option></select></label>
+      <label class="campo">Cuello<select id="dp-cuello"><option value="">Normal</option><option value="alto">Alto</option></select></label>
+    </div>
+    <div class="marcas">
+      <label class="check"><input type="checkbox" id="dp-fav"> Favorita</label>
+      <label class="check"><input type="checkbox" id="dp-lavando"> En la lavadora</label>
+      <label class="check"><input type="checkbox" id="dp-guardada"> Guardada (fuera de temporada)</label>
+    </div>
+    <p class="sub" id="dp-uso"></p>
+    <div class="fila" id="dp-logos-f" hidden><span class="sub" id="dp-logos"></span><button class="btn" id="dp-sin-logos">Quitar logos</button></div>
+    <div class="acciones">
+      <button class="btn primario" id="dp-guardar" style="flex:1">Guardar prenda</button>
+      <button class="btn" id="dp-cancelar">Cancelar</button>
+    </div>
+    <button class="btn peligro" id="dp-eliminar" hidden>Eliminar prenda</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-outfit" aria-labelledby="do-titulo">
+  <div class="hoja">
+    <h2 id="do-titulo" tabindex="-1" autofocus>Guardar outfit</h2>
+    <label class="campo">Nombre<input type="text" id="do-nombre" maxlength="50" autocomplete="off"></label>
+    <div class="acciones">
+      <button class="btn primario" id="do-guardar" style="flex:1">Guardar outfit</button>
+      <button class="btn" id="do-cancelar">Cancelar</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlg-lote" aria-labelledby="dl-titulo">
+  <div class="hoja">
+    <div class="fila"><h2 id="dl-titulo" tabindex="-1" autofocus>Añadiendo prendas</h2><button class="btn" id="dl-cerrar">Parar</button></div>
+    <p class="estado" id="dl-progreso" role="status"></p>
+    <ul class="lista lote" id="dl-lista"></ul>
+  </div>
+</dialog>
+
+<dialog id="dlg-recorte" aria-labelledby="rc-titulo">
+  <div class="hoja">
+    <h2 id="rc-titulo" tabindex="-1" autofocus>Ajustar el recorte</h2>
+    <p class="sub">Arrastra cada punto hasta el borde de la tela. Toca una pieza para quitarla o añadirla.</p>
+    <div class="seg dos-seg" id="rc-lado" hidden><button data-lado="f">Frente</button><button data-lado="b">Espalda</button></div>
+    <div class="chips" id="rc-piezas"></div>
+    <div class="rc"><img id="rc-img" alt="Foto de la prenda"><svg id="rc-svg" aria-label="Puntos del contorno"></svg></div>
+    <div class="acciones">
+      <button class="btn primario" id="rc-aplicar" style="flex:1">Aplicar recorte</button>
+      <button class="btn" id="rc-cancelar">Cancelar</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlg-guia" aria-labelledby="gu-titulo">
+  <div class="hoja">
+    <h2 id="gu-titulo" tabindex="-1" autofocus>Tu armario, en un maniquí con tus medidas</h2>
+    <ol class="pasos">
+      <li><b>Pon tus medidas.</b> Altura, hombros, pecho, cintura, cadera y pierna. El maniquí toma tu forma.</li>
+      <li><b>Fotografía tu ropa.</b> De una en una, varias a la vez o en un vídeo. La app reconoce cada prenda y recorta su tela; tarda hasta un minuto por prenda.</li>
+      <li><b>Pruébatela y deja que te vista.</b> Elige prendas, pide un outfit para la ocasión y la temperatura, o planea la semana.</li>
+    </ol>
+    <p class="sub">El reconocimiento de fotos usa Claude y te pedirá permiso la primera vez. Sin él, puedes rellenar los datos a mano.</p>
+    <div class="bloque" style="gap:8px">
+      <button class="btn primario ancho" data-guia="medidas">Poner mis medidas</button>
+      <button class="btn ancho" data-guia="prenda">Añadir mi primera prenda</button>
+      <button class="btn ancho" data-guia="ejemplos">Probar con prendas de ejemplo</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlg-plan" aria-labelledby="pl-titulo">
+  <div class="hoja">
+    <div class="fila"><h2 id="pl-titulo" tabindex="-1" autofocus>Plan de la semana</h2><button class="btn" id="pl-cerrar">Cerrar</button></div>
+    <p class="sub" id="pl-sub"></p>
+    <ul class="lista plan" id="pl-lista"></ul>
+    <div class="acciones">
+      <button class="btn primario" id="pl-guardar" style="flex:1">Guardar todos como outfits</button>
+      <button class="btn" id="pl-otra">Otra propuesta</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlg-elegir" aria-labelledby="de-titulo">
+  <div class="hoja">
+    <div class="fila"><h2 id="de-titulo" tabindex="-1" autofocus></h2><button class="btn" id="de-cerrar">Cerrar</button></div>
+    <ul class="lista" id="de-lista"></ul>
+  </div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ---------- Geometría: cuerpo y prendas en centímetros ---------- */
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const sstep = (t) => t * t * (3 - 2 * t);
+const f = (n) => Math.round(n * 100) / 100;
+
+/* Curva suave por puntos [x, y, esquina?]. Las esquinas quedan en ángulo. */
+function spline(pts, closed = true) {
+  const n = pts.length;
+  const tan = (i) => {
+    const p = pts[(i + n) % n];
+    if (p[2]) return [0, 0];
+    if (!closed && (i === 0 || i === n - 1)) return [0, 0];
+    const a = pts[(i - 1 + n) % n], b = pts[(i + 1) % n];
+    let dx = b[0] - a[0], dy = b[1] - a[1];
+    const len = Math.hypot(dx, dy) || 1;
+    const da = Math.hypot(p[0] - a[0], p[1] - a[1]);
+    const db = Math.hypot(b[0] - p[0], b[1] - p[1]);
+    const k = Math.min(da, db) / 2.6 / len;
+    return [dx * k, dy * k];
+  };
+  let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+  const last = closed ? n : n - 1;
+  for (let i = 0; i < last; i++) {
+    const p = pts[i], q = pts[(i + 1) % n];
+    const t1 = tan(i), t2 = tan(i + 1);
+    d += `C${f(p[0] + t1[0])} ${f(p[1] + t1[1])} ${f(q[0] - t2[0])} ${f(q[1] - t2[1])} ${f(q[0])} ${f(q[1])}`;
+  }
+  return d + (closed ? "Z" : "");
+}
+
+/* Extremidad: línea central con anchos -> contorno. */
+function limb(cl, { roundStart = false, roundEnd = false } = {}) {
+  const n = cl.length, L = [], R = [];
+  let d0, d1;
+  for (let i = 0; i < n; i++) {
+    const a = cl[Math.max(0, i - 1)], b = cl[Math.min(n - 1, i + 1)];
+    let dx = b.x - a.x, dy = b.y - a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    dx /= len; dy /= len;
+    if (i === 0) d0 = [dx, dy];
+    if (i === n - 1) d1 = [dx, dy];
+    const nx = dy, ny = -dx, h = cl[i].w / 2;
+    const end = i === 0 || i === n - 1;
+    const corner = (i === 0 && !roundStart) || (i === n - 1 && !roundEnd) ? 1 : 0;
+    L.push([cl[i].x + nx * h, cl[i].y + ny * h, end ? corner : 0]);
+    R.push([cl[i].x - nx * h, cl[i].y - ny * h, end ? corner : 0]);
+  }
+  const pts = [...L];
+  if (roundEnd) { const e = cl[n - 1]; pts.push([e.x + d1[0] * e.w * 0.5, e.y + d1[1] * e.w * 0.5]); }
+  pts.push(...R.reverse());
+  if (roundStart) { const s = cl[0]; pts.push([s.x - d0[0] * s.w * 0.5, s.y - d0[1] * s.w * 0.5]); }
+  return spline(pts);
+}
+const mirrorPts = (pts) => pts.map((p) => [-p[0], p[1], p[2]]);
+const mirrorCl = (cl) => cl.map((p) => ({ x: -p.x, y: p.y, w: p.w }));
+
+const MEDIDAS_DEF = { altura: 172, hombros: 42, pecho: 94, cintura: 80, cadera: 97, pierna: 79 };
+const MEDIDAS_LIM = {
+  altura: [145, 205], hombros: [32, 56], pecho: [70, 140],
+  cintura: [55, 135], cadera: [70, 140], pierna: [62, 98],
+};
+
+/* Puntos de referencia del cuerpo. y crece hacia abajo; 0 = coronilla. */
+function cuerpo(m) {
+  const H = m.altura, S = m.hombros;
+  const chestW = m.pecho * 0.325, waistW = m.cintura * 0.335, hipW = m.cadera * 0.345;
+  const B = { H, S, chestW, waistW, hipW };
+  B.yChin = H * 0.128; B.yNeck = H * 0.168; B.ySh = H * 0.186;
+  B.yArmpit = H * 0.258; B.yBust = H * 0.278; B.yWaist = H * 0.385; B.yHip = H * 0.5;
+  B.yAnkle = H * 0.955;
+  B.yCrotch = clamp(H - m.pierna, B.yHip + 4, H * 0.6);
+  B.yKnee = lerp(B.yCrotch, B.yAnkle, 0.47);
+  B.neckW = clamp(11 + (m.pecho - 92) * 0.06, 9.5, 14.5);
+  B.headW = B.yChin * 0.7;
+  /* brazo */
+  const upW = clamp(8.6 + (m.pecho - 92) * 0.07, 7, 13);
+  B.upW = upW;
+  const a1 = (8 * Math.PI) / 180, a2 = (5 * Math.PI) / 180;
+  const J = { x: S / 2 - upW / 2, y: B.ySh + upW / 2 - 0.4 };
+  const up = H * 0.17, fo = H * 0.148;
+  const E = { x: J.x + Math.sin(a1) * up, y: J.y + Math.cos(a1) * up };
+  const Wr = { x: E.x + Math.sin(a2) * fo, y: E.y + Math.cos(a2) * fo };
+  B.J = J; B.E = E; B.Wr = Wr; B.d1 = [Math.sin(a1), Math.cos(a1)]; B.d2 = [Math.sin(a2), Math.cos(a2)];
+  B.arm = [
+    { x: J.x, y: J.y, w: upW * 1.04 },
+    { x: lerp(J.x, E.x, 0.45), y: lerp(J.y, E.y, 0.45), w: upW },
+    { x: E.x, y: E.y, w: upW * 0.82 },
+    { x: lerp(E.x, Wr.x, 0.28), y: lerp(E.y, Wr.y, 0.28), w: upW * 0.86 },
+    { x: Wr.x, y: Wr.y, w: upW * 0.58 },
+  ];
+  B.hand = { x: Wr.x + B.d2[0] * H * 0.04, y: Wr.y + B.d2[1] * H * 0.04, rx: upW * 0.4, ry: H * 0.05, rot: -5 };
+  /* pierna */
+  const kneeW = clamp(11.2 + (m.cadera - 96) * 0.09, 9, 15.5);
+  const cx = hipW / 4 + 0.25;
+  B.kneeW = kneeW; B.ankleW = kneeW * 0.6; B.legX = cx;
+  B.leg = [
+    { x: cx, y: B.yHip - 3, w: hipW / 2 - 0.3 },
+    { x: cx, y: B.yCrotch, w: hipW / 2 - 0.2 },
+    { x: cx - 0.25, y: lerp(B.yCrotch, B.yKnee, 0.55), w: lerp(hipW / 2, kneeW, 0.55) },
+    { x: cx - 0.5, y: B.yKnee, w: kneeW },
+    { x: cx - 0.55, y: lerp(B.yKnee, B.yAnkle, 0.3), w: kneeW * 1.03 },
+    { x: cx - 0.8, y: lerp(B.yKnee, B.yAnkle, 0.75), w: kneeW * 0.72 },
+    { x: cx - 0.9, y: B.yAnkle, w: B.ankleW },
+  ];
+  B.foot = { x: cx - 0.2, y: H - 2.1 };
+  return B;
+}
+
+/* Medio ancho del cuerpo a una altura (para ajustar bajos y faldas). */
+function medio(B, y) {
+  if (y <= B.yBust) return B.chestW / 2;
+  if (y <= B.yWaist) return lerp(B.chestW / 2, B.waistW / 2, sstep((y - B.yBust) / (B.yWaist - B.yBust)));
+  if (y <= B.yHip) return lerp(B.waistW / 2, B.hipW / 2, sstep((y - B.yWaist) / (B.yHip - B.yWaist)));
+  if (y <= B.yCrotch) return B.hipW / 2;
+  const L = B.leg;
+  for (let i = 1; i < L.length - 1; i++) {
+    if (y <= L[i + 1].y) {
+      const t = (y - L[i].y) / (L[i + 1].y - L[i].y);
+      return lerp(L[i].x + L[i].w / 2, L[i + 1].x + L[i + 1].w / 2, t);
+    }
+  }
+  return L[L.length - 1].x + L[L.length - 1].w / 2;
+}
+
+function svgCuerpo(B) {
+  const R = [
+    [B.neckW / 2, B.yNeck - 3.4, 1],
+    [B.neckW / 2 + 2.4, B.yNeck - 1.3],
+    [B.S / 2 - 4.5, B.ySh - 0.5],
+    [B.S / 2 - 1, B.ySh + 0.9],
+    [B.S / 2, B.ySh + 4.5],
+    [B.chestW / 2 + 0.8, B.yArmpit],
+    [B.chestW / 2, B.yBust + 2],
+    [B.waistW / 2, B.yWaist],
+    [B.hipW / 2, B.yHip],
+    [B.hipW / 2 - 0.2, B.yCrotch + 2, 1],
+  ];
+  const torso = spline([...R, ...mirrorPts(R).reverse()]);
+  const leg = limb(B.leg);
+  const legL = limb(mirrorCl(B.leg));
+  const arm = limb(B.arm, { roundStart: true });
+  const armL = limb(mirrorCl(B.arm), { roundStart: true });
+  const h = B.hand, ft = B.foot;
+  const foot = (s) =>
+    `<path d="${spline([[s * (ft.x - 3.9), B.yAnkle - 2, 1], [s * (ft.x + 2.7), B.yAnkle - 2, 1], [s * (ft.x + 4.2), B.yAnkle + 2], [s * (ft.x + 6), B.H - 1.4], [s * (ft.x + 5.4), B.H, 1], [s * (ft.x - 4.6), B.H, 1], [s * (ft.x - 4.9), B.H - 1.8]])}"/>`;
+  return `<g class="cuerpo">
+<ellipse cx="0" cy="${f(B.yChin / 2)}" rx="${f(B.headW / 2)}" ry="${f(B.yChin / 2)}"/>
+<rect x="${f(-B.neckW / 2)}" y="${f(B.yChin - 4)}" width="${f(B.neckW)}" height="${f(B.yNeck - B.yChin + 4)}"/>
+<path d="${torso}"/><path d="${leg}"/><path d="${legL}"/>
+${foot(1)}${foot(-1)}
+<path d="${arm}"/><path d="${armL}"/>
+<ellipse cx="${f(h.x)}" cy="${f(h.y)}" rx="${f(h.rx)}" ry="${f(h.ry)}" transform="rotate(${h.rot} ${f(h.x)} ${f(h.y)})"/>
+<ellipse cx="${f(-h.x)}" cy="${f(h.y)}" rx="${f(h.rx)}" ry="${f(h.ry)}" transform="rotate(${-h.rot} ${f(-h.x)} ${f(h.y)})"/>
+</g>`;
+}
+
+/* ---------- Color ---------- */
+function hexToRgb(hex) {
+  const h = (hex || "#888888").replace("#", "");
+  const v = h.length === 3 ? h.split("").map((c) => c + c).join("") : h.padEnd(6, "8");
+  return [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16) || 0);
+}
+const rgbToHex = (r, g, b) => "#" + [r, g, b].map((v) => clamp(Math.round(v), 0, 255).toString(16).padStart(2, "0")).join("");
+function hexToHsl(hex) {
+  let [r, g, b] = hexToRgb(hex).map((v) => v / 255);
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+  let h = 0, s = 0;
+  if (mx !== mn) {
+    const d = mx - mn;
+    s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+    h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h *= 60;
+  }
+  return { h, s, l };
+}
+function mix(hex, to, t) {
+  const a = hexToRgb(hex), b = hexToRgb(to);
+  return rgbToHex(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t));
+}
+const lum = (hex) => { const [r, g, b] = hexToRgb(hex); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
+const trazo = (hex) => (lum(hex) < 0.22 ? mix(hex, "#ffffff", 0.28) : mix(hex, "#000000", 0.32));
+
+/* ---------- Prendas ---------- */
+const TIPOS = {
+  camiseta: { n: "Camiseta", hueco: "arriba" },
+  tirantes: { n: "Camiseta de tirantes", hueco: "arriba" },
+  polo: { n: "Polo", hueco: "arriba" },
+  camisa: { n: "Camisa", hueco: "arriba" },
+  jersey: { n: "Suéter", hueco: "arriba" },
+  sudadera: { n: "Sudadera", hueco: "arriba" },
+  pantalon: { n: "Pantalón largo", hueco: "abajo" },
+  corto: { n: "Pantalón corto", hueco: "abajo" },
+  falda: { n: "Falda", hueco: "abajo" },
+  vestido: { n: "Vestido", hueco: "arriba", entero: true },
+  chaqueta: { n: "Chaqueta", hueco: "abrigo" },
+  abrigo: { n: "Abrigo", hueco: "abrigo" },
+  chaleco: { n: "Chaleco", hueco: "abrigo" },
+  zapatillas: { n: "Zapatillas", hueco: "calzado" },
+  zapatos: { n: "Zapatos", hueco: "calzado" },
+  botas: { n: "Botas", hueco: "calzado" },
+  sandalias: { n: "Sandalias", hueco: "calzado" },
+  gorra: { n: "Gorra", hueco: "extra" },
+  bufanda: { n: "Bufanda", hueco: "extra" },
+};
+const HOLGURA = { ajustado: 0.9, regular: 2.6, holgado: 5.2, boxy: 6.2, oversize: 7.6 };
+/* boxy: ancho y corto; oversize: ancho y largo */
+const largoCorte = (p) => (p.corte === "boxy" ? -4 : p.corte === "oversize" ? 5 : 0);
+
+let patSeq = 0;
+/* Tejidos: nombre y la trama con la que se dibujan cuando la prenda no lleva foto. */
+const TEJIDOS = {
+  algodon: "Algodón", punto: "Punto o lana", felpa: "Felpa", vaquero: "Vaquero", pana: "Pana", lino: "Lino",
+  tecnico: "Técnico deportivo", polar: "Polar", cuero: "Cuero o piel", impermeable: "Impermeable",
+};
+function trama(tejido, c) {
+  const osc = lum(c) < 0.25 ? mix(c, "#ffffff", 0.3) : mix(c, "#000000", 0.3), cla = mix(c, "#ffffff", lum(c) < 0.25 ? 0.22 : 0.45);
+  const l = (d, col, w, o) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" opacity="${o}" stroke-linecap="round"/>`;
+  if (tejido === "punto") return { w: 1.5, h: 1.3, d: l("M0 .15L.75 1.05L1.5 .15", osc, 0.2, 0.5) };            /* puntadas en V */
+  if (tejido === "vaquero") return { w: 1, h: 1, d: l("M-.2 1.2L1.2 -.2", cla, 0.16, 0.55) };                       /* sarga en diagonal */
+  if (tejido === "pana") return { w: 1.3, h: 4, d: l("M.65 0V4", osc, 0.3, 0.45) + l("M0 0V4", cla, 0.12, 0.35) };  /* cordones */
+  if (tejido === "lino") return { w: 1.1, h: 1.1, d: l("M0 .55H1.1M.55 0V1.1", cla, 0.09, 0.5) };                   /* trama abierta */
+  if (tejido === "polar") return { w: 1.6, h: 1.6, d: `<circle cx=".4" cy=".4" r=".22" fill="${cla}" opacity=".4"/><circle cx="1.2" cy="1.2" r=".22" fill="${cla}" opacity=".4"/>` };
+  if (tejido === "felpa") return { w: 1.2, h: 1.2, d: `<circle cx=".3" cy=".3" r=".1" fill="${osc}" opacity=".3"/><circle cx=".9" cy=".9" r=".1" fill="${osc}" opacity=".3"/>` };
+  return null;
+}
+function relleno(p) {
+  const c = p.color || "#8a8f98";
+  const id = "pt" + ++patSeq;
+  if (p.patron === "rayas" || p.patron === "cuadros") {
+    const c2 = lum(c) > 0.6 ? mix(c, "#1b2a3a", 0.55) : mix(c, "#ffffff", 0.6);
+    const body = p.patron === "rayas"
+      ? `<rect width="6" height="4.4" fill="${c}"/><rect width="6" height="1.5" fill="${c2}"/>`
+      : `<rect width="5" height="5" fill="${c}"/><rect width="5" height="1.1" fill="${c2}" opacity=".85"/><rect width="1.1" height="5" fill="${c2}" opacity=".85"/>`;
+    const sz = p.patron === "rayas" ? 'width="6" height="4.4"' : 'width="5" height="5"';
+    return { def: `<pattern id="${id}" patternUnits="userSpaceOnUse" ${sz}>${body}</pattern>`, fill: `url(#${id})` };
+  }
+  const t = trama(p.tejido, c);
+  if (t) return { def: `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${t.w}" height="${t.h}"><rect width="${t.w}" height="${t.h}" fill="${c}"/>${t.d}</pattern>`, fill: `url(#${id})` };
+  return { def: "", fill: c };
+}
+
+function mangas(B, e, largo) {
+  const u = B.upW, a = B.arm;
+  const start = { x: B.S / 2 - u / 2 - 1.6, y: B.ySh + 3.6, w: u + 3.4 + e * 1.1 };
+  let cl;
+  if (largo === "corta") {
+    const t = 0.52;
+    cl = [start,
+      { x: lerp(B.J.x, B.E.x, 0.22), y: lerp(B.J.y, B.E.y, 0.22), w: u + 3 + e },
+      { x: lerp(B.J.x, B.E.x, t), y: lerp(B.J.y, B.E.y, t), w: u + 2.6 + e * 0.9 }];
+  } else {
+    cl = [start,
+      { x: a[1].x, y: a[1].y, w: a[1].w + 2.6 + e },
+      { x: a[2].x, y: a[2].y, w: a[2].w + 2.6 + e },
+      { x: a[3].x, y: a[3].y, w: a[3].w + 2.2 + e * 0.9 },
+      { x: B.Wr.x + B.d2[0] * 0.8, y: B.Wr.y + B.d2[1] * 0.8, w: a[4].w + 2 + e * 0.6 }];
+  }
+  return [limb(cl), limb(mirrorCl(cl)), cl];
+}
+
+/* Contorno del cuerpo de una prenda de arriba (lado derecho, de cuello a bajo). */
+function ladoTorso(B, e, yHem, corte) {
+  const nx = B.neckW / 2 + 1.7, ny = B.yNeck - 2.5;
+  const sx = B.S / 2 + 0.7 + e * 0.4, sy = B.ySh + 0.1 + e * 0.12;
+  const ux = B.chestW / 2 + e + 1.1, uy = B.yArmpit + 1.4 + e * 0.45;
+  let hx = medio(B, yHem) + e + 0.7;
+  if (corte !== "ajustado") hx = Math.max(hx, ux - 0.6, yHem > B.yWaist ? medio(B, Math.min(yHem, B.yHip)) + e * 0.8 : 0);
+  const pts = [[nx, ny, 1], [sx, sy, 1], [lerp(ux, sx, 0.42), lerp(sy, uy, 0.52)], [ux, uy]];
+  if (yHem > B.yWaist + 4) {
+    const t = (B.yWaist - uy) / (yHem - uy);
+    const recto = lerp(ux, hx, t), cenido = B.waistW / 2 + e + 0.9;
+    const wx = corte === "ajustado" ? cenido : corte === "regular" ? lerp(cenido, recto, 0.7) : recto;
+    pts.push([wx, B.yWaist]);
+  }
+  if (yHem > B.yHip + 6) pts.push([B.hipW / 2 + e + 0.9, B.yHip]);
+  pts.push([hx, yHem, 1]);
+  return { pts, nx, ny, sx, sy, ux, uy, hx };
+}
+
+/* La prenda lleva como dibujo el recorte de su propia foto. */
+const par = (v) => (Array.isArray(v) ? [v[0] || "", v[1] || ""] : ["", ""]);
+const conFoto = (p) => p.patron === "foto" && !!(p.tex || par(p.texP)[0] || par(p.texP)[1]);
+function texDe(p, clave, espalda) {
+  if (!espalda && p.patron !== "foto") return clave === "c" ? "" : ["", ""];
+  if (clave === "c") return (espalda ? p.texB : p.tex) || "";
+  return par(clave === "m" ? (espalda ? p.texMB : p.texM) : (espalda ? p.texPB : p.texP));
+}
+/* Foto de una manga, recortada a su contorno. s = 1 la de la derecha de la imagen, -1 la de la izquierda. */
+function fotoManga(src, d, cl, s, st) {
+  if (!src || !cl) return "";
+  let a = Infinity, b = -Infinity;
+  for (const c of cl) { a = Math.min(a, c.x - c.w / 2 - 0.4); b = Math.max(b, c.x + c.w / 2 + 0.4); }
+  const y0 = cl[0].y - 1.2, y1 = cl[cl.length - 1].y + 1;
+  return fotoEnPrenda(src, [d], s === 1 ? a : -b, y0, b - a, y1 - y0, st);
+}
+/* Monta una prenda de arriba: mangas (con su foto), cuerpo encima (con la suya). */
+function capasArriba(def, fill, mfill, st, m1, m2, cl, cuerpos, tm, fotoC, caja) {
+  const g = (x) => `<g fill="${fill}" stroke="${st}" stroke-width=".35" stroke-linejoin="round">${x}</g>`;
+  return def + g(`<path d="${m1}" fill="${mfill}"/><path d="${m2}" fill="${mfill}"/>`)
+    + (m1 ? fotoManga(tm[1], m1, cl, 1, st) + fotoManga(tm[0], m2, cl, -1, st) : "")
+    + g(cuerpos.map((d) => `<path d="${d}"/>`).join(""))
+    + (fotoC ? fotoEnPrenda(fotoC, cuerpos, caja[0], caja[1], caja[2], caja[3], st) : "");
+}
+function fotoEnPrenda(src, ds, x, y, w, h, st) {
+  const id = "ft" + ++patSeq;
+  return `<clipPath id="${id}">${ds.map((d) => `<path d="${d}"/>`).join("")}</clipPath>`
+    + `<image href="${src}" x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" preserveAspectRatio="none" clip-path="url(#${id})"/>`
+    + ds.map((d) => `<path d="${d}" fill="none" stroke="${st}" stroke-width=".35" stroke-linejoin="round"/>`).join("");
+}
+const mangaDe = (p, porDefecto) => (p.manga === "corta" || p.manga === "larga" || p.manga === "sin" ? p.manga : porDefecto);
+function prendaArriba(B, p, atras, espalda) {
+  const e = HOLGURA[p.corte] ?? 2.6, t = p.tipo;
+  const { def, fill } = relleno(p), st = trazo(p.color);
+  const largo = t === "tirantes" ? "sin" : mangaDe(p, t === "camiseta" || t === "polo" ? "corta" : "larga");
+  const alto = p.cuello === "alto" && t !== "tirantes";
+  const yHem = (t === "camisa" ? B.yHip + 1 : t === "sudadera" ? B.yHip - 1.5 : B.yHip - 0.5) + largoCorte(p);
+  const T = ladoTorso(B, e, yHem, p.corte);
+  const drop = espalda ? 1.2 : alto ? 1.6 : t === "camisa" ? 5.5 : t === "polo" ? 5 : t === "tirantes" ? 7.5 : t === "sudadera" ? 3.6 : 3;
+  if (t === "tirantes") {
+    /* tirante: el cuello se abre y la sisa entra hacia dentro del hombro */
+    const a = [lerp(T.nx, T.sx, 0.2), lerp(T.ny, T.sy, 0.2)], b = [lerp(T.nx, T.sx, 0.52), lerp(T.ny, T.sy, 0.52)];
+    T.pts[0] = [a[0], a[1], 1]; T.pts[1] = [b[0], b[1], 1]; T.pts[2] = [lerp(T.ux, b[0], 0.22), lerp(b[1], T.uy, 0.62)];
+    T.nx = a[0]; T.ny = a[1];
+  }
+  const body = spline([...T.pts, [0, yHem + 0.7], ...mirrorPts(T.pts).reverse(), [0, B.yNeck + drop]]);
+  const [m1, m2, cl] = largo === "sin" ? ["", "", null] : mangas(B, e, largo);
+  let extra = "", pre = "";
+  const line = (d, w = 0.35, o = 0.55) => `<path d="${d}" fill="none" stroke="${st}" stroke-width="${w}" opacity="${o}" stroke-linecap="round"/>`;
+  const cuello = spline([[T.nx - 0.3, T.ny + 1.3, 1], [0, B.yNeck + drop + 1.5], [-T.nx + 0.3, T.ny + 1.3, 1]], false);
+  if (t === "camiseta" || t === "jersey" || t === "tirantes") extra += line(cuello, t === "jersey" ? 0.9 : 0.5, 0.5);
+  if ((t === "jersey" || t === "sudadera") && cl && largo === "larga") {
+    extra += line(`M${f(-T.hx + 0.4)} ${f(yHem - 3)}Q0 ${f(yHem - 2.2)} ${f(T.hx - 0.4)} ${f(yHem - 3)}`);
+    const c = cl[cl.length - 1], d = B.d2, hh = c.w / 2;
+    const cuff = (s) => line(`M${f(s * (c.x + d[1] * hh - d[0] * 3))} ${f(c.y - d[0] * hh - d[1] * 3)}L${f(s * (c.x - d[1] * hh - d[0] * 3))} ${f(c.y + d[0] * hh - d[1] * 3)}`);
+    extra += cuff(1) + cuff(-1);
+  }
+  if (t === "camisa" || t === "polo") {
+    const yFin = t === "polo" ? B.yNeck + drop + 8.5 : yHem + 0.5, n = t === "polo" ? 2 : 5;
+    extra += line(`M0 ${f(B.yNeck + drop)}L0 ${f(yFin)}`, 0.3, 0.6);
+    for (let i = 1; i <= n; i++) extra += `<circle cx="0.9" cy="${f(lerp(B.yNeck + drop, yFin, i / (n + 0.6)))}" r="0.5" fill="${st}" opacity=".7"/>`;
+    const col = (s) => `<path d="M${f(s * (T.nx - 0.2))} ${f(T.ny - 0.6)}L${f(s * 0.2)} ${f(B.yNeck + drop)}L${f(s * (T.nx * 0.95))} ${f(B.yNeck + drop + 2.6)}L${f(s * (T.nx + 2.2))} ${f(T.ny + 1.2)}Z" fill="${fill}" stroke="${st}" stroke-width=".35" stroke-linejoin="round"/>`;
+    extra += col(1) + col(-1);
+  }
+  if (t === "sudadera") {
+    pre = `<path d="${spline([[T.nx + 2.5, T.ny + 2.5, 1], [B.neckW / 2 + 4.6, B.yChin + 0.5], [B.neckW / 2 + 1.5, B.yChin - 4.5], [0, B.yChin - 5.5], [-B.neckW / 2 - 1.5, B.yChin - 4.5], [-B.neckW / 2 - 4.6, B.yChin + 0.5], [-T.nx - 2.5, T.ny + 2.5, 1]])}" fill="${mix(p.color || "#888", "#000000", 0.12)}" stroke="${st}" stroke-width=".35"/>`;
+    const py = lerp(B.yWaist, yHem, 0.25), pw = T.hx * 0.52;
+    extra += line(`M${f(-pw)} ${f(yHem - 3.2)}L${f(-pw + 2)} ${f(py)}L${f(pw - 2)} ${f(py)}L${f(pw)} ${f(yHem - 3.2)}`);
+    extra += line(cuello, 0.5, 0.5);
+    extra += line(`M-1.6 ${f(B.yNeck + drop + 1)}L-2 ${f(B.yNeck + drop + 9)}M1.6 ${f(B.yNeck + drop + 1)}L2 ${f(B.yNeck + drop + 9)}`, 0.4, 0.7);
+  }
+  const foto = texDe(p, "c", espalda), tm = texDe(p, "m", espalda);
+  const mfill = p.colorMangas || fill, W = Math.max(T.sx, T.ux, T.hx) + 0.3;
+  const banda = !alto ? "" : `<path d="M${f(-T.nx)} ${f(T.ny)}L${f(-B.neckW / 2 - 1)} ${f(B.yNeck - 6)}Q0 ${f(B.yNeck - 6.9)} ${f(B.neckW / 2 + 1)} ${f(B.yNeck - 6)}L${f(T.nx)} ${f(T.ny)}Q0 ${f(2 * (B.yNeck + drop) - T.ny)} ${f(-T.nx)} ${f(T.ny)}Z" fill="${p.color}" stroke="${st}" stroke-width=".35" stroke-linejoin="round"/>`;
+  const front = `<g class="prenda">` + capasArriba(def, fill, mfill, st, m1, m2, cl, [body], tm, foto, [-W, T.ny - 0.3, 2 * W, yHem + 1.3 - T.ny])
+    + banda + (foto || alto || espalda ? "" : extra)
+    + (espalda && !alto ? pre : "") + "</g>";
+  return atras ? (alto ? "" : pre) : front;
+}
+
+function prendaVestido(B, p, espalda) {
+  const e = HOLGURA[p.corte] ?? 2.6;
+  const { def, fill } = relleno(p), st = trazo(p.color);
+  const yHem = B.yKnee - 4;
+  const T = ladoTorso(B, Math.min(e, 2), B.yWaist + 5, "ajustado");
+  const side = T.pts.slice(0, -1);
+  side.push([B.hipW / 2 + e + 1.2, B.yHip], [B.hipW / 2 + e + 3.6 + e * 0.5, yHem, 1]);
+  const body = spline([...side, [0, yHem + 1], ...mirrorPts(side).reverse(), [0, B.yNeck + (espalda ? 1.5 : 5.5)]]);
+  const mg = mangaDe(p, "corta");
+  const [m1, m2, cl] = mg === "sin" ? ["", "", null] : mangas(B, Math.min(e, 2), mg);
+  const foto = texDe(p, "c", espalda), tm = texDe(p, "m", espalda);
+  const mfill = p.colorMangas || fill, W = side[side.length - 1][0];
+  const cint = `<path d="M${f(-B.waistW / 2 - e)} ${f(B.yWaist)}Q0 ${f(B.yWaist + 1)} ${f(B.waistW / 2 + e)} ${f(B.yWaist)}" fill="none" stroke="${st}" stroke-width=".35" opacity=".5"/>`;
+  return `<g class="prenda">` + capasArriba(def, fill, mfill, st, m1, m2, cl, [body], tm, foto, [-W, T.ny - 0.3, 2 * W, yHem + 1.3 - T.ny]) + (foto ? "" : cint) + "</g>";
+}
+
+function prendaAbrigo(B, p, espalda) {
+  const e = (HOLGURA[p.corte] ?? 2.6) + 1.6;
+  const { def, fill } = relleno(p), st = trazo(p.color);
+  const largo = p.tipo === "abrigo";
+  const yHem = largo ? B.yKnee - 7 : B.yHip + 2.5 + largoCorte(p);
+  const T = ladoTorso(B, e, yHem, p.corte === "ajustado" ? "regular" : p.corte);
+  const open = largo ? 3.4 : 3;
+  const yV = lerp(B.yBust, B.yWaist, largo ? 0.55 : 0.3);
+  const panel = (s) => {
+    const pts = [...T.pts, [open, yHem + 0.4, 1], [open - 0.6, yV, 1], [T.nx - 0.2, T.ny + 0.2, 1]];
+    return spline(s === 1 ? pts : mirrorPts(pts));
+  };
+  const solapa = (s) => `<path d="M${f(s * (T.nx - 0.2))} ${f(T.ny + 0.2)}L${f(s * (open - 0.6))} ${f(yV)}L${f(s * (open + 5.2))} ${f(lerp(T.ny, yV, 0.42))}L${f(s * (T.nx + 3.4))} ${f(T.ny + 2.4)}Z" fill="${mix(p.color || "#888", lum(p.color) < 0.22 ? "#ffffff" : "#000000", 0.1)}" stroke="${st}" stroke-width=".35" stroke-linejoin="round"/>`;
+  const mg = p.tipo === "chaleco" ? "sin" : mangaDe(p, "larga");
+  const [m1, m2, cl] = mg === "sin" ? ["", "", null] : mangas(B, e, mg);
+  const foto = texDe(p, "c", espalda), tm = texDe(p, "m", espalda);
+  const mfill = p.colorMangas || fill, W = Math.max(T.sx, T.ux, T.hx) + 0.3;
+  if (espalda) {
+    /* por detrás va cerrado */
+    const cuerpoE = spline([...T.pts, [0, yHem + 0.7], ...mirrorPts(T.pts).reverse(), [0, T.ny + 0.9]]);
+    return `<g class="prenda">` + capasArriba(def, fill, mfill, st, m1, m2, cl, [cuerpoE], tm, foto, [-W, T.ny - 0.3, 2 * W, yHem + 1 - T.ny]) + "</g>";
+  }
+  const bol = (s) => `<path d="M${f(s * (T.hx * 0.42))} ${f(lerp(B.yWaist, B.yHip, 0.55))}l${f(s * 6)} 1" fill="none" stroke="${st}" stroke-width=".4" opacity=".6" stroke-linecap="round"/>`;
+  return `<g class="prenda">` + capasArriba(def, fill, mfill, st, m1, m2, cl, [panel(1), panel(-1)], tm, foto, [-W, T.ny - 0.3, 2 * W, yHem + 1 - T.ny])
+    + (foto ? "" : solapa(1) + solapa(-1) + bol(1) + bol(-1)) + "</g>";
+}
+
+function prendaAbajo(B, p, espalda) {
+  const e = HOLGURA[p.corte] ?? 2.6, t = p.tipo;
+  const { def, fill } = relleno(p), st = trazo(p.color);
+  const yTop = B.yWaist + 3.5, wTop = medio(B, yTop) + 0.7;
+  const g = (inner) => `<g class="prenda">${def}<g fill="${fill}" stroke="${st}" stroke-width=".35" stroke-linejoin="round">${inner}</g>`;
+  const cintura = `<path d="M${f(-wTop)} ${f(yTop + 2.6)}Q0 ${f(yTop + 3.3)} ${f(wTop)} ${f(yTop + 2.6)}" fill="none" stroke="${st}" stroke-width=".35" opacity=".55"/>`;
+  if (t === "falda") {
+    const yHem = B.yKnee - 5, hw = B.hipW / 2 + e + 3.2 + e * 0.6;
+    const R = [[wTop, yTop, 1], [B.hipW / 2 + e * 0.6 + 0.9, B.yHip], [hw, yHem, 1]];
+    const dF = spline([...R, [0, yHem + 1], ...mirrorPts(R).reverse(), [0, yTop + 0.6]]), fF = texDe(p, "c", espalda);
+    return g(`<path d="${dF}"/>`) + (fF ? fotoEnPrenda(fF, [dF], -hw, yTop, 2 * hw, yHem + 1 - yTop, st) : cintura) + "</g>";
+  }
+  const corto = t === "corto";
+  const yHem = corto ? lerp(B.yCrotch, B.yKnee, 0.5) : B.yAnkle + 0.6;
+  const k = B.leg[3], ank = B.leg[6];
+  const eh = e * 0.75 + 0.9;
+  const outer = [[wTop, yTop, 1], [B.hipW / 2 + e * 0.55 + 0.8, B.yHip]];
+  const inner = [];
+  const yC = B.yCrotch + 1.6 + e * 0.35;
+  if (corto) {
+    const ho = medio(B, yHem) + eh + 0.8;
+    const hi = Math.max(0.6, 2 * B.legX - medio(B, yHem) - eh - 0.4);
+    outer.push([ho, yHem, 1]);
+    inner.push([hi, yHem, 1]);
+  } else {
+    const hemW = Math.max(B.ankleW + 5 + e * 1.3, corteBajo(p.corte, B));
+    outer.push([medio(B, lerp(B.yCrotch, B.yKnee, 0.5)) + eh, lerp(B.yCrotch, B.yKnee, 0.5)]);
+    outer.push([k.x + k.w / 2 + eh, k.y]);
+    outer.push([ank.x + hemW / 2, yHem, 1]);
+    inner.push([ank.x - hemW / 2, yHem, 1]);
+    inner.push([Math.max(0.8, k.x - k.w / 2 - eh * 0.8), k.y]);
+  }
+  const R = [...outer, ...inner, [0, yC, 1], [0, yTop + 0.5, 1]];
+  const bragueta = `<path d="M0 ${f(yTop + 3)}L0 ${f(yC)}" fill="none" stroke="${st}" stroke-width=".3" opacity=".5"/>`;
+  const dR = spline(R), dL = spline(mirrorPts(R)), tp = texDe(p, "p", espalda);
+  const x1 = Math.max(...R.map((q) => q[0])) + 0.3, hh = yHem + 0.4 - yTop;
+  /* cada pernera lleva su mitad de la foto: del centro al costado, de la cintura al bajo */
+  return g(`<path d="${dR}"/><path d="${dL}"/>`)
+    + (tp[1] ? fotoEnPrenda(tp[1], [dR], 0, yTop, x1, hh, st) : "") + (tp[0] ? fotoEnPrenda(tp[0], [dL], -x1, yTop, x1, hh, st) : "")
+    + (tp[0] || tp[1] ? "" : cintura + bragueta) + "</g>";
+}
+function corteBajo(corte, B) { return corte === "ajustado" ? 0 : corte === "regular" ? B.kneeW * 0.92 + 1 : B.kneeW + (corte === "oversize" ? 9 : 6); }
+
+function prendaCalzado(B, p) {
+  const c = p.color || "#444", st = trazo(c), t = p.tipo;
+  const ft = B.foot, H = B.H;
+  const suela = t === "zapatillas" ? "#f2efe6" : mix(c, "#000000", 0.45);
+  const top = t === "botas" ? B.yAnkle - 9 : t === "zapatillas" ? B.yAnkle - 1.6 : B.yAnkle + 0.4;
+  const one = (s) => {
+    if (t === "sandalias") {
+      const tira = (x1, y1, x2, y2) => `<path d="M${f(s * x1)} ${f(y1)}L${f(s * x2)} ${f(y2)}" stroke="${c}" stroke-width="1.7" stroke-linecap="round" fill="none"/>`;
+      return `<rect x="${f(Math.min(s * (ft.x - 5.6), s * (ft.x + 6.6)))}" y="${f(H - 1.2)}" width="12.2" height="1.5" rx=".7" fill="${suela}" stroke="${st}" stroke-width=".25"/>`
+        + tira(ft.x - 3.6, B.yAnkle + 1.6, ft.x + 3.9, B.yAnkle + 2.4) + tira(ft.x - 4.2, H - 3.1, ft.x + 5.2, H - 2.9);
+    }
+    const up = spline([[s * (ft.x - 4.6), top, 1], [s * (ft.x + 3.6), top, 1], [s * (ft.x + 4.4), B.yAnkle + 1.2], [s * (ft.x + 6.6), H - 2.6], [s * (ft.x + 6.6), H - 1, 1], [s * (ft.x - 5.6), H - 1, 1], [s * (ft.x - 5.4), B.yAnkle + 1]]);
+    const sole = `<rect x="${f(Math.min(s * (ft.x - 5.9), s * (ft.x + 6.9)))}" y="${f(H - 1.5)}" width="12.8" height="1.9" rx=".9" fill="${suela}" stroke="${st}" stroke-width=".25"/>`;
+    const det = t === "zapatillas"
+      ? `<path d="M${f(s * (ft.x - 1.5))} ${f(top + 2)}l${f(s * 3)} .6M${f(s * (ft.x - 1.2))} ${f(top + 3.4)}l${f(s * 3.2)} .7" stroke="#f2efe6" stroke-width=".45" opacity=".85" stroke-linecap="round" fill="none"/>`
+      : "";
+    return `<path d="${up}" fill="${c}" stroke="${st}" stroke-width=".35" stroke-linejoin="round"/>${sole}${det}`;
+  };
+  return `<g class="prenda">${one(1)}${one(-1)}</g>`;
+}
+
+function prendaExtra(B, p, espalda) {
+  const { def, fill } = relleno(p), st = trazo(p.color);
+  const g = (x) => `<g class="prenda">${def}<g fill="${fill}" stroke="${st}" stroke-width=".35" stroke-linejoin="round">${x}</g></g>`;
+  if (p.tipo === "gorra") {
+    const hw = B.headW / 2, yb = B.yChin * 0.4;
+    const copa = spline([[-hw - 0.5, yb, 1], [-hw * 0.95, yb * 0.3], [0, -1.4], [hw * 0.95, yb * 0.3], [hw + 0.5, yb, 1]]);
+    const visera = `M${f(-hw - 0.9)} ${f(yb)}Q0 ${f(yb + 5)} ${f(hw + 0.9)} ${f(yb)}Q0 ${f(yb + 1.6)} ${f(-hw - 0.9)} ${f(yb)}Z`;
+    return g(`<path d="${copa}"/><path d="${espalda ? "" : visera}" fill="${mix(p.color || "#888", lum(p.color) < 0.22 ? "#ffffff" : "#000000", 0.18)}"/><circle cx="0" cy="-1.3" r=".8"/>`);
+  }
+  const w = B.neckW / 2 + 3.6, y0 = B.yChin - 1.6, y1 = B.yNeck + 2.2, yFin = B.yBust + 8;
+  const fleco = [2.6, 4, 5.4, 6.8].map((x) => `M${x} ${f(yFin)}v2.2`).join("");
+  return g(`<rect x="1.6" y="${f(B.yNeck)}" width="6.4" height="${f(espalda ? 0 : yFin - B.yNeck)}" rx=".8"/>
+    <rect x="${f(-w)}" y="${f(y0)}" width="${f(2 * w)}" height="${f(y1 - y0)}" rx="2.8"/>
+    <path d="M${f(-w + 1.5)} ${f(lerp(y0, y1, 0.5))}Q0 ${f(lerp(y0, y1, 0.5) + 1.6)} ${f(w - 1.5)} ${f(lerp(y0, y1, 0.5))}${espalda ? "" : "M" + fleco.slice(1)}" fill="none" opacity=".6"/>`);
+}
+
+/* Dónde va un logo sobre la prenda: { x, y, r } en cm, visto de frente. */
+function anclaLogo(B, p, l) {
+  const h = TIPOS[p.tipo].hueco, t = p.tipo, g = l.tam === "grande";
+  const sx = l.lado === "izquierda" ? -1 : l.lado === "derecha" ? 1 : 0;
+  if (t === "gorra") return { x: 0, y: B.yChin * 0.2, r: 2.1 };
+  if (h === "arriba" || h === "abrigo") {
+    const yBot = t === "vestido" ? B.yKnee - 10 : t === "abrigo" ? B.yKnee - 13 : B.yHip - 5.5;
+    let y = l.altura === "arriba" ? B.yBust - 0.5 : l.altura === "medio" ? lerp(B.yBust, B.yWaist, 0.7) : yBot;
+    let x = sx * B.chestW * 0.27;
+    if (h === "abrigo" && !sx) x = B.chestW * 0.27;          /* por delante va abierto */
+    if (!sx && h === "arriba" && l.altura === "arriba") y = B.yBust + (g ? 4 : 1);
+    return { x, y, r: g ? (x ? 4.2 : 6.5) : 3 };
+  }
+  if (h === "abajo") {
+    const yTop = B.yWaist + 3.5, yHem = t === "corto" ? lerp(B.yCrotch, B.yKnee, 0.5) : t === "falda" ? B.yKnee - 5 : B.yAnkle;
+    const y = l.altura === "arriba" ? yTop + 6.5 : l.altura === "medio" ? lerp(yTop, yHem, 0.5) : yHem - 5.5;
+    const x = t === "falda" ? sx * B.hipW * 0.26 : (sx || (y > B.yCrotch ? 1 : 0)) * B.legX;
+    return { x, y, r: g ? 4.6 : 3.3 };
+  }
+  return null;
+}
+function svgLogos(B, p) {
+  let s = "";
+  if (conFoto(p)) return "";   /* los logos ya van dentro de la foto */
+  for (const l of p.logos || []) {
+    const a = anclaLogo(B, p, l);
+    if (!a) continue;
+    const { x, y, r } = a, c2 = l.color2 || (lum(l.color) > 0.55 ? "#1b2a3a" : "#ffffff");
+    const redondo = l.forma === "circulo" || l.forma === "escudo";
+    if (l.img) {
+      const id = "lg" + ++patSeq;
+      const rec = redondo ? `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}"/>` : `<rect x="${f(x - r)}" y="${f(y - r)}" width="${f(2 * r)}" height="${f(2 * r)}" rx="${f(r * 0.22)}"/>`;
+      s += `<clipPath id="${id}">${rec}</clipPath><image href="${l.img}" x="${f(x - r)}" y="${f(y - r)}" width="${f(2 * r)}" height="${f(2 * r)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`
+        + rec.replace("/>", ' fill="none" stroke="#000" stroke-opacity=".28" stroke-width=".3"/>');
+      continue;
+    }
+    const txt = l.texto ? `<text x="${f(x)}" y="${f(y + r * 0.36)}" text-anchor="middle" font-size="${f(r * (l.texto.length > 1 ? 0.8 : 1.1))}" font-weight="800" font-family="Bricolage Grotesque, Avenir Next, Segoe UI, sans-serif" fill="${l.forma === "texto" ? l.color : c2}">${l.texto.replace(/[<>&"']/g, "")}</text>` : "";
+    if (l.forma === "texto") s += txt || `<rect x="${f(x - r)}" y="${f(y - r * 0.2)}" width="${f(2 * r)}" height="${f(r * 0.4)}" rx=".3" fill="${l.color}"/>`;
+    else if (l.forma === "circulo") s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${l.color}" stroke="${c2}" stroke-width="${f(r * 0.16)}"/>` + txt;
+    else if (l.forma === "escudo") s += `<path d="M${f(x - r * 0.85)} ${f(y - r)}H${f(x + r * 0.85)}V${f(y + r * 0.1)}Q${f(x + r * 0.85)} ${f(y + r * 0.8)} ${f(x)} ${f(y + r * 1.1)}Q${f(x - r * 0.85)} ${f(y + r * 0.8)} ${f(x - r * 0.85)} ${f(y + r * 0.1)}Z" fill="${l.color}" stroke="${c2}" stroke-width="${f(r * 0.16)}" stroke-linejoin="round"/>` + txt;
+    else s += `<rect x="${f(x - r)}" y="${f(y - r * 0.65)}" width="${f(2 * r)}" height="${f(r * 1.3)}" rx="${f(r * 0.18)}" fill="${l.color}" stroke="${c2}" stroke-width="${f(r * 0.12)}"/>` + txt;
+  }
+  return s ? `<g class="prenda">${s}</g>` : "";
+}
+
+function svgPrenda(B, p, espalda) {
+  const h = TIPOS[p.tipo];
+  if (!h) return "";
+  if (conFoto(p) && p.colorTela) p = { ...p, color: p.colorTela };
+  const d = h.hueco === "extra" ? prendaExtra(B, p, espalda)
+    : p.tipo === "vestido" ? prendaVestido(B, p, espalda)
+    : h.hueco === "arriba" ? prendaArriba(B, p, false, espalda)
+    : h.hueco === "abajo" ? prendaAbajo(B, p, espalda)
+    : h.hueco === "abrigo" ? prendaAbrigo(B, p, espalda)
+    : prendaCalzado(B, p);
+  return d + (espalda ? "" : svgLogos(B, p));
+}
+
+/* Orden de capas: calzado, abajo, arriba, abrigo. Un pantalón largo va por encima del calzado. */
+function svgAtras(B, o) {
+  const p = o.arriba;
+  if (!p || p.tipo !== "sudadera") return "";
+  return prendaArriba(B, conFoto(p) && p.colorTela ? { ...p, color: p.colorTela } : p, true);
+}
+function svgOutfit(B, o, espalda) {
+  let s = "";
+  if (o.calzado) s += svgPrenda(B, o.calzado, espalda);
+  if (o.abajo && !(o.arriba && o.arriba.tipo === "vestido")) s += svgPrenda(B, o.abajo, espalda);
+  if (o.arriba) s += svgPrenda(B, o.arriba, espalda);
+  if (o.abrigo) s += svgPrenda(B, o.abrigo, espalda);
+  if (o.extra) s += svgPrenda(B, o.extra, espalda);
+  return s;
+}
+
+/* Recorte para la miniatura de una prenda sobre un cuerpo estándar. */
+function cajaMini(B, p) {
+  const h = TIPOS[p.tipo].hueco;
+  if (p.tipo === "gorra") return [-17, -6, 34, 34];
+  if (p.tipo === "bufanda") return [-24, B.yChin - 10, 48, 48];
+  if (p.tipo === "vestido") return [-34, B.yNeck - 8, 68, B.yKnee - B.yNeck + 10];
+  if (p.tipo === "abrigo") return [-34, B.yNeck - 8, 68, B.yKnee - B.yNeck + 6];
+  if (h === "arriba" || h === "abrigo") return [-37, B.yNeck - 12, 74, 74];
+  if (h === "abajo") { const hh = (p.tipo === "pantalon" ? B.yAnkle : B.yKnee) - B.yWaist + 8; return [-hh / 2, B.yWaist, hh, hh]; }
+  return [-20, B.H - 30, 40, 34];
+}
+
+
+/* ---------- 3D: cuerpo y prendas como mallas por secciones ---------- */
+/* Una sección es un anillo elíptico: { y (hacia abajo, cm), cx, cz, rx, rz }. */
+function crom(a, b, c, d, t) {
+  return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+}
+function evalSec(S, y) {
+  const n = S.length;
+  if (y <= S[0].y) return { ...S[0], y };
+  if (y >= S[n - 1].y) return { ...S[n - 1], y };
+  let i = 0;
+  while (i < n - 2 && y > S[i + 1].y) i++;
+  const a = S[Math.max(0, i - 1)], b = S[i], c = S[i + 1], d = S[Math.min(n - 1, i + 2)];
+  const t = (y - b.y) / (c.y - b.y), o = { y };
+  for (const k of ["cx", "cz", "rx", "rz"]) {
+    const v = crom(a[k], b[k], c[k], d[k], t), lo = Math.min(b[k], c[k]), hi = Math.max(b[k], c[k]), m = (hi - lo) * 0.12 + 0.15;
+    o[k] = clamp(v, lo - m, hi + m);
+  }
+  return o;
+}
+const SEG = 28;
+/* Malla entre y0 e y1 siguiendo fn(y) -> sección. tapa: 0 abierta, >0 redondeada. */
+function malla(H, fn, y0, y1, { tapaArriba = 0, tapaAbajo = 0, paso = 2.4, abre = null } = {}) {
+  const n = Math.max(2, Math.ceil((y1 - y0) / paso)), rings = [];
+  const cap = (base, k, dir) => {
+    const out = [];
+    for (let i = 1; i <= 4; i++) {
+      const s = (i / 4) * Math.PI / 2, fq = Math.max(0.001, Math.cos(s)), r = { ...base };
+      r.y = base.y + dir * Math.sin(s) * k * Math.min(base.rx, base.rz); r.rx *= fq; r.rz *= fq;
+      out.push(r);
+    }
+    return out;
+  };
+  const top = fn(y0), bot = fn(y1);
+  if (tapaArriba) rings.push(...cap(top, tapaArriba, -1).reverse());
+  for (let i = 0; i <= n; i++) rings.push(fn(lerp(y0, y1, i / n)));
+  if (tapaAbajo) rings.push(...cap(bot, tapaAbajo, 1));
+  const pos = [], uv = [], idx = [], ua = [], fa = [];
+  const vueltas = Math.max(4, Math.round((2 * Math.PI * top.rx) / 5));
+  rings.forEach((r) => {
+    /* abre(y): media abertura delantera en cm; el anillo deja ese hueco al frente */
+    const d = abre ? Math.asin(clamp(abre(r.y) / Math.max(r.rx, 0.1), 0, 0.95)) : 0;
+    for (let j = 0; j <= SEG; j++) {
+      const a = abre ? Math.PI / 2 + d + (j / SEG) * (Math.PI * 2 - 2 * d) : (j / SEG) * Math.PI * 2;
+      pos.push(r.cx + r.rx * Math.cos(a), H - r.y, r.cz + r.rz * Math.sin(a));
+      uv.push((j / SEG) * vueltas, r.y / 5);
+      /* para envolver una foto: posición a lo ancho siguiendo la curva (0 a 1 por delante, y otra vez 0 a 1 por detrás) y si el punto mira al frente */
+      const an = a % (Math.PI * 2), sn = Math.sin(a);
+      ua.push(a >= Math.PI * 2 ? 1 : an <= Math.PI ? 1 - an / Math.PI : (an - Math.PI) / Math.PI);
+      fa.push(sn > 1e-6 ? 1 : sn < -1e-6 ? 0 : 0.5);
+    }
+  });
+  for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < SEG; j++) {
+    const a = i * (SEG + 1) + j, b = a + SEG + 1;
+    idx.push(a, a + 1, b, a + 1, b + 1, b);
+  }
+  return { pos, uv, idx, ua, fa, anillos: rings.length, abierta: !!abre };
+}
+function elipsoide(H, c, r) {
+  const fn = (y) => { const t = clamp((y - c.y) / r.y, -1, 1), q = Math.sqrt(Math.max(0, 1 - t * t)); return { y, cx: c.x, cz: c.z, rx: Math.max(0.01, r.x * q), rz: Math.max(0.01, r.z * q) }; };
+  const rings = [];
+  for (let i = 0; i <= 14; i++) rings.push(fn(c.y - r.y * Math.cos((i / 14) * Math.PI)));
+  const pos = [], uv = [], idx = [];
+  rings.forEach((g) => { for (let j = 0; j <= SEG; j++) { const a = (j / SEG) * Math.PI * 2; pos.push(g.cx + g.rx * Math.cos(a), H - g.y, g.cz + g.rz * Math.sin(a)); uv.push(j / SEG * 4, g.y / 5); } });
+  for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < SEG; j++) { const a = i * (SEG + 1) + j, b = a + SEG + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+  return { pos, uv, idx, anillos: rings.length };
+}
+const espejo = (S) => S.map((s) => ({ ...s, cx: -s.cx }));
+const mas = (S, e) => (y) => { const s = evalSec(S, y); s.rx += e; s.rz += e; return s; };
+
+function secciones(B) {
+  const u = B.upW, cw = B.chestW / 2, ww = B.waistW / 2, hw = B.hipW / 2;
+  const torso = [
+    { y: B.yNeck - 2.5, cx: 0, cz: -0.6, rx: B.neckW / 2, rz: B.neckW / 2 * 0.95 },
+    { y: B.ySh - 0.6, cx: 0, cz: -0.9, rx: B.S / 2 - u * 0.95, rz: 6.6 + cw * 0.05 },
+    { y: B.ySh + 2.6, cx: 0, cz: -0.6, rx: B.S / 2 - u * 0.5, rz: cw * 0.56 },
+    { y: B.yArmpit, cx: 0, cz: 0, rx: cw + 0.6, rz: cw * 0.7 },
+    { y: B.yBust + 2, cx: 0, cz: 0.7, rx: cw, rz: cw * 0.73 },
+    { y: B.yWaist, cx: 0, cz: 0.4, rx: ww, rz: ww * 0.77 },
+    { y: B.yHip, cx: 0, cz: -0.8, rx: hw, rz: hw * 0.72 },
+    { y: B.yCrotch - 1, cx: 0, cz: -0.6, rx: hw - 0.3, rz: hw * 0.68 },
+  ];
+  const sec = (cl) => cl.map((p) => ({ y: p.y, cx: p.x, cz: 0, rx: p.w / 2, rz: p.w / 2 }));
+  const brazo = sec(B.arm);
+  brazo[3].cz = 0.8; brazo[4].cz = 2;
+  const pierna = sec(B.leg);
+  pierna[0].rz *= 1.18; pierna[1].rz *= 1.18; pierna[2].rz *= 1.1; pierna[0].cz = pierna[1].cz = -0.6; pierna[4].cz = -0.9; pierna[4].rz *= 1.05;
+  const cuello = [
+    { y: B.yChin - 5, cx: 0, cz: -0.6, rx: B.neckW / 2 * 0.95, rz: B.neckW / 2 * 0.95 },
+    { y: B.yNeck, cx: 0, cz: -0.6, rx: B.neckW / 2 * 1.05, rz: B.neckW / 2 },
+  ];
+  return { torso, brazo, pierna, cuello };
+}
+
+function cuerpo3(B, Sx) {
+  const H = B.H, out = [], add = (m) => out.push({ ...m, clase: "cuerpo" });
+  const tfn = (y) => evalSec(Sx.torso, y);
+  add(malla(H, tfn, Sx.torso[0].y, Sx.torso[7].y, { tapaAbajo: 0.14 }));
+  add(malla(H, (y) => evalSec(Sx.cuello, y), Sx.cuello[0].y, Sx.cuello[1].y));
+  add(elipsoide(H, { x: 0, y: B.yChin / 2, z: 0.4 }, { x: B.headW / 2, y: B.yChin / 2, z: B.headW / 2 * 1.16 }));
+  for (const s of [1, -1]) {
+    const br = s === 1 ? Sx.brazo : espejo(Sx.brazo), pi = s === 1 ? Sx.pierna : espejo(Sx.pierna);
+    add(malla(H, (y) => evalSec(br, y), br[0].y, br[4].y, { tapaArriba: 0.55, tapaAbajo: 0.5 }));
+    add(elipsoide(H, { x: s * B.hand.x, y: B.hand.y, z: 2.6 }, { x: B.upW * 0.26, y: H * 0.05, z: B.upW * 0.42 }));
+    add(malla(H, (y) => evalSec(pi, y), pi[0].y, pi[6].y, { tapaArriba: 0.5, tapaAbajo: 0.4 }));
+    add(elipsoide(H, { x: s * B.foot.x, y: H - 2.5, z: 3.4 }, { x: 4.2, y: 2.5, z: 9.6 }));
+  }
+  return out;
+}
+
+/* Contorno de prenda sobre el torso: sigue el cuerpo si es ajustada, cae recta si es holgada. */
+function torsoPrenda(B, Sx, e, corte, yHem, vuelo = 0, kMin = 0, hombro = true) {
+  const under = evalSec(Sx.torso, B.yArmpit + 1), hip = evalSec(Sx.torso, B.yHip);
+  const yFin = Math.min(yHem, B.yHip);
+  const fin = evalSec(Sx.torso, yFin);
+  const k = Math.max(kMin, corte === "ajustado" ? 0 : corte === "regular" ? 0.7 : 1);
+  return (y) => {
+    let s;
+    if (y <= B.yHip) {
+      s = evalSec(Sx.torso, y);
+      if (y > under.y && k) {
+        const t = (y - under.y) / Math.max(1, yFin - under.y);
+        const rx = lerp(under.rx, Math.max(fin.rx, under.rx - 0.6), clamp(t, 0, 1)), rz = lerp(under.rz, Math.max(fin.rz, under.rz - 0.4), clamp(t, 0, 1));
+        s.rx = lerp(s.rx, Math.max(s.rx, rx), k); s.rz = lerp(s.rz, Math.max(s.rz, rz), k);
+      }
+    } else {
+      /* por debajo de la cadera: cae desde la cadera, con vuelo si es falda */
+      const t = (y - B.yHip) / Math.max(1, yHem - B.yHip);
+      s = { y, cx: 0, cz: hip.cz, rx: hip.rx + vuelo * t, rz: hip.rz + vuelo * t };
+    }
+    s.rx += e; s.rz += e;
+    /* hombro de la prenda: llega justo hasta donde nace la manga, sin alero */
+    if (hombro && y > B.ySh - 0.6 && y < B.yArmpit) {
+      const ancho = B.S / 2 + 1.1 + (e * 0.6 + 0.9) * 0.3, ya = B.ySh - 0.6, ym = B.ySh + 4.2;
+      const obj = y < ym ? lerp(s.rx, ancho, sstep((y - ya) / (ym - ya))) : lerp(ancho, s.rx, sstep((y - ym) / (B.yArmpit - ym)));
+      s.rx = Math.max(s.rx, obj);
+    }
+    return s;
+  };
+}
+function mangas3(B, Sx, e, larga, H, meta, tm, tmb) {
+  const out = [];
+  const y0 = Sx.brazo[0].y + 0.5, y1 = larga ? B.Wr.y + 0.8 : lerp(B.J.y, B.E.y, 0.52);
+  const yLleno = lerp(B.J.y, B.E.y, 0.3);
+  tm = tm || ["", ""]; tmb = tmb || ["", ""];
+  for (const s of [1, -1]) {
+    const br = s === 1 ? Sx.brazo : espejo(Sx.brazo);
+    const fn = (y) => {
+      const q = evalSec(br, y), x = lerp(Math.min(e, 1.1 + e * 0.3), e, sstep(clamp((y - y0) / (yLleno - y0), 0, 1)));
+      q.rx += x; q.rz += x;
+      return q;
+    };
+    /* por delante, la manga de ese lado de la foto; por detrás, la contraria de la foto de espalda, en espejo */
+    const del = s === 1 ? tm[1] : tm[0], det = s === 1 ? tmb[0] : tmb[1];
+    let foto = {};
+    if (del || det) {
+      const qs = [y0, (y0 + y1) / 2, y1].map(fn);
+      foto = { plano: { x0: Math.min(...qs.map((q) => q.cx - q.rx)), x1: Math.max(...qs.map((q) => q.cx + q.rx)), y1: H - (y0 - 2), y0: H - (y1 + 0.5) },
+        caras: [{ lado: "f", src: del, a: 1, b: 0 }, { lado: "b", src: det, a: -1, b: 1 }] };
+    }
+    out.push({ ...malla(H, fn, y0, y1, { tapaArriba: 0.7 }), ...meta, ...foto });
+  }
+  return out;
+}
+
+/* Parches de logo: mismo sitio que en 2D, pegados al frente de la malla. zDe(a) da la z del frente. */
+function logos3(B, p, zDe) {
+  const out = [];
+  if (conFoto(p)) return out;
+  for (const l of p.logos || []) {
+    const a = anclaLogo(B, p, l);
+    if (!a) continue;
+    out.push({ clase: "logo", x: a.x, y: B.H - a.y, z: zDe(a) + 0.4, r: a.r, logo: l });
+  }
+  return out;
+}
+const frente = (s, x) => s.cz + s.rz * Math.sqrt(Math.max(0.05, 1 - (x / Math.max(s.rx, 0.1)) ** 2));
+function prenda3(B, Sx, p, base, kMin = 0) {
+  if (conFoto(p) && p.colorTela) p = { ...p, color: p.colorTela };
+  const H = B.H, h = TIPOS[p.tipo].hueco, t = p.tipo;
+  const hol = HOLGURA[p.corte] ?? 2.6;
+  const meta = { clase: "prenda", color: p.color, patron: p.patron };
+  const out = [];
+  if (h === "abajo") {
+    const e = hol * 0.7 + 0.8, yTop = B.yWaist + 3.5;
+    if (t === "falda") {
+      const fF = torsoPrenda(B, Sx, e + 0.9, "ajustado", B.yKnee - 5, 3.5 + hol * 0.7);
+      const cF = texDe(p, "c", false), cB = texDe(p, "c", true), wF = fF(B.yKnee - 5).rx;
+      out.push({ ...malla(H, fF, yTop, B.yKnee - 5), ...meta, ...(cF || cB ? { plano: { x0: -wF, x1: wF, y1: H - yTop, y0: H - (B.yKnee - 4) },
+        caras: [{ lado: "f", src: cF, a: 1, b: 0 }, { lado: "b", src: cB, a: -1, b: 1 }] } : {}) });
+      out.push(...logos3(B, p, (a) => frente(fF(a.y), a.x)));
+      return { partes: out, e: e + 0.9 };
+    }
+    const tp = texDe(p, "p", false), tpb = texDe(p, "p", true);
+    const yBajo = t === "corto" ? lerp(B.yCrotch, B.yKnee, 0.5) : B.yAnkle + 0.6;
+    const xP = B.hipW / 2 + e + 1.2 + (t === "corto" ? 0 : Math.max(0, corteBajo(p.corte, B) / 2 - B.kneeW / 2));
+    /* cada mitad (izquierda y derecha) usa su pernera de la foto; por detrás, la contraria y en espejo */
+    const fotoP = tp[0] || tp[1] || tpb[0] || tpb[1] ? { plano: { x0: -xP, x1: xP, y1: H - yTop, y0: H - (yBajo + 0.4) }, caras: [
+      { lado: "f", mitad: "+", src: tp[1], a: 2, b: -1 }, { lado: "f", mitad: "-", src: tp[0], a: 2, b: 0 },
+      { lado: "b", mitad: "+", src: tpb[0], a: -2, b: 2 }, { lado: "b", mitad: "-", src: tpb[1], a: -2, b: 1 }] } : {};
+    out.push({ ...malla(H, mas(Sx.torso, e + 0.5), yTop, Sx.torso[7].y, { tapaAbajo: 0.14 }), ...meta, ...fotoP });
+    const yHem = t === "corto" ? lerp(B.yCrotch, B.yKnee, 0.5) : B.yAnkle + 0.6;
+    const bajo = corteBajo(p.corte, B) / 2;
+    for (const s of [1, -1]) {
+      const pi = s === 1 ? Sx.pierna : espejo(Sx.pierna);
+      const fn = (y) => {
+        const q = evalSec(pi, y); q.rx += e; q.rz += e;
+        if (t !== "corto" && y > B.yKnee && bajo) {
+          const k = evalSec(pi, B.yKnee), u = (y - B.yKnee) / (yHem - B.yKnee), r = lerp(k.rx + e, bajo + e * 0.5, u);
+          q.rx = Math.max(q.rx, r); q.rz = Math.max(q.rz, r);
+        }
+        return q;
+      };
+      /* cada pernera ocupa su mitad del ancho de la foto */
+      out.push({ ...malla(H, fn, pi[0].y, yHem, { tapaArriba: 0.5 }), ...meta, ...fotoP, ...(fotoP.plano ? { tramoU: s === 1 ? [0.5, 1] : [0, 0.5] } : {}) });
+    }
+    out.push(...logos3(B, p, (a) => {
+      if (a.y < B.yCrotch || !a.x) return frente(mas(Sx.torso, e + 0.5)(a.y), a.x);
+      const q = evalSec(Sx.pierna, a.y);
+      return q.cz + Math.max(q.rz + e, t !== "corto" && a.y > B.yKnee ? bajo + e * 0.5 : 0);
+    }));
+    return { partes: out, e: e + 0.5 };
+  }
+  if (h === "extra") {
+    const lisa = { clase: "prenda", color: p.color, patron: p.patron };
+    if (t === "gorra") {
+      const hw = B.headW / 2, cy = B.yChin / 2;
+      const fn = (y) => { const q = Math.sqrt(Math.max(0, 1 - ((y - cy) / cy) ** 2)); return { y, cx: 0, cz: 0.4, rx: hw * q + 0.8, rz: hw * 1.16 * q + 0.8 }; };
+      out.push({ ...malla(H, fn, 0, B.yChin * 0.4, { tapaArriba: 1, paso: 1 }), ...lisa });
+      out.push(...logos3(B, p, (a) => { const q = fn(a.y); return q.cz + q.rz; }));
+      out.push({ ...elipsoide(H, { x: 0, y: B.yChin * 0.4 - 0.3, z: 0.4 + hw * 1.16 + 3.2 }, { x: hw * 0.95, y: 0.55, z: 5.6 }), clase: "prenda", color: mix(p.color, lum(p.color) < 0.22 ? "#ffffff" : "#000000", 0.18), patron: "liso" });
+      return { partes: out, e: 0 };
+    }
+    /* bufanda: vuelta al cuello y un cabo que cae por delante de lo que lleves */
+    const r0 = B.neckW / 2 + 2.6, ya = B.yChin - 2.4, yb = B.yNeck + 2;
+    const aro = (y) => { const k = Math.sin(Math.PI * clamp((y - ya) / (yb - ya), 0, 1)) * 1.3; return { y, cx: 0, cz: -0.3, rx: r0 + k, rz: r0 * 0.95 + k }; };
+    out.push({ ...malla(H, aro, ya, yb, { tapaArriba: 0.3, tapaAbajo: 0.3, paso: 1 }), ...lisa });
+    const cabo = (y) => { const q = evalSec(Sx.torso, y); return { y, cx: 4.4, cz: q.cz + q.rz * Math.sqrt(Math.max(0.05, 1 - (4.4 / Math.max(q.rx, 4.6)) ** 2)) + (base || 0) + 1.8, rx: 3.1, rz: 0.9 }; };
+    out.push({ ...malla(H, cabo, B.yNeck + 1, B.yBust + 8, { tapaAbajo: 0.4 }), ...lisa });
+    return { partes: out, e: 0 };
+  }
+  if (h === "calzado") {
+    if (t === "sandalias") {
+      for (const s of [1, -1]) {
+        out.push({ ...elipsoide(H, { x: s * B.foot.x, y: H - 0.8, z: 3.6 }, { x: 5.1, y: 0.8, z: 10.8 }), clase: "prenda", color: mix(p.color, "#000000", 0.4), patron: "liso" });
+        for (const z of [0, 7.4]) out.push({ ...elipsoide(H, { x: s * B.foot.x, y: H - 2.9, z }, { x: 4.8, y: 2.7, z: 1.5 }), clase: "prenda", color: p.color, patron: "liso" });
+      }
+      return { partes: out, e: 0 };
+    }
+    const suela = t === "zapatillas" ? "#f2efe6" : mix(p.color, "#000000", 0.45);
+    const alto = t === "zapatos" ? 2.9 : 3.5;
+    for (const s of [1, -1]) {
+      out.push({ ...elipsoide(H, { x: s * B.foot.x, y: H - alto - 0.6, z: 3.8 }, { x: 5.2, y: alto, z: 11 }), clase: "prenda", color: p.color, patron: "liso" });
+      out.push({ ...elipsoide(H, { x: s * B.foot.x, y: H - 1, z: 3.8 }, { x: 5.4, y: 1, z: 11.3 }), clase: "prenda", color: suela, patron: "liso" });
+      if (t === "botas") {
+        const pi = s === 1 ? Sx.pierna : espejo(Sx.pierna);
+        out.push({ ...malla(H, mas(pi, 1.5), B.yAnkle - 10, B.yAnkle + 1.5), clase: "prenda", color: p.color, patron: "liso" });
+      }
+    }
+    return { partes: out, e: 0 };
+  }
+  /* arriba, vestido y abrigo */
+  const fuera = h === "abrigo";
+  let e = hol + 0.8 + (fuera ? 1.6 : 0);
+  if (base) e = Math.max(e, base + 0.9);
+  const mg = mangaDe(p, t === "camiseta" || t === "polo" || t === "vestido" ? "corta" : "larga");
+  const sinMangas = t === "tirantes" || t === "chaleco" || mg === "sin";
+  const metaM = p.colorMangas ? { clase: "prenda", color: p.colorMangas, patron: "liso" } : { ...meta, patron: conFoto(p) ? "liso" : meta.patron };
+  /* la foto se proyecta de frente sobre el cuerpo de la prenda */
+  const cDel = texDe(p, "c", false), cDet = texDe(p, "c", true), tm = texDe(p, "m", false), tmb = texDe(p, "m", true);
+  const conTex = (fn, yA, yB) => {
+    if (!cDel && !cDet) return {};
+    const W = Math.max(fn(B.yArmpit + 2).rx, fn(yB).rx);
+    return { plano: { x0: -W, x1: W, y1: H - (B.yNeck - 2.8), y0: H - (yB + 1) }, caras: [{ lado: "f", src: cDel, a: 1, b: 0 }, { lado: "b", src: cDet, a: -1, b: 1 }] };
+  };
+  const yTop = t === "tirantes" ? B.yNeck + 1.6 : B.yNeck - (fuera ? 1 : 0.2);
+  if (t === "vestido") {
+    const ev = Math.min(hol, 2) + 0.8;
+    const fV = torsoPrenda(B, Sx, ev, "ajustado", B.yKnee - 4, 3 + hol * 0.8);
+    out.push({ ...malla(H, fV, yTop, B.yKnee - 4), ...meta, ...conTex(fV, yTop, B.yKnee - 4) });
+    out.push(...logos3(B, p, (a) => frente(fV(a.y), a.x)));
+    if (!sinMangas) out.push(...mangas3(B, Sx, ev * 0.6 + 0.6, mg === "larga", H, metaM, tm, tmb));
+    return { partes: out, e: ev };
+  }
+  const yHem = t === "abrigo" ? B.yKnee - 7 : (fuera ? B.yHip + 2.5 : t === "camisa" ? B.yHip + 1 : B.yHip - 0.5) + largoCorte(p);
+  const corte = fuera && p.corte === "ajustado" ? "regular" : p.corte;
+  /* chaquetas y abrigos van abiertos: escote en V arriba y una franja estrecha hasta el bajo */
+  let abre = null;
+  if (fuera) {
+    const yV = lerp(B.yBust, B.yWaist, t === "abrigo" ? 0.6 : 0.4), g0 = B.neckW / 2 + 2.6;
+    abre = (y) => (y < yV ? lerp(g0, 2.4, sstep(clamp((y - yTop) / (yV - yTop), 0, 1))) : lerp(2.4, 3.4, clamp((y - yV) / (yHem - yV), 0, 1)));
+  }
+  const fT = torsoPrenda(B, Sx, e, corte, yHem, t === "abrigo" ? 1.5 : 0, kMin, !sinMangas);
+  out.push({ ...malla(H, fT, yTop, yHem, { abre }), ...meta, ...conTex(fT, yTop, yHem) });
+  out.push(...logos3(B, p, (a) => frente(fT(a.y), a.x)));
+  if (!sinMangas) out.push(...mangas3(B, Sx, e * 0.6 + 0.9, mg === "larga", H, metaM, tm, tmb));
+  if (p.cuello === "alto" && !fuera && t !== "tirantes") out.push({ ...malla(H, mas(Sx.cuello, 1.1), B.yNeck - 6.2, B.yNeck + 0.6), clase: "prenda", color: p.color, patron: "liso" });
+  return { partes: out, e, k: Math.max(kMin, corte === "ajustado" ? 0 : corte === "regular" ? 0.7 : 1) };
+}
+
+/* Lista de mallas de la figura completa. o = { arriba, abajo, abrigo, calzado } con prendas o null. */
+function figura3(m, o) {
+  const B = cuerpo(m), Sx = secciones(B);
+  const partes = cuerpo3(B, Sx);
+  let eAbajo = 0, eArriba = 0, kArriba = 0;
+  if (o.calzado) partes.push(...prenda3(B, Sx, o.calzado).partes);
+  const vestido = o.arriba && o.arriba.tipo === "vestido";
+  if (o.abajo && !vestido) { const r = prenda3(B, Sx, o.abajo); partes.push(...r.partes); eAbajo = r.e; }
+  if (o.arriba) { const r = prenda3(B, Sx, o.arriba, eAbajo); partes.push(...r.partes); eArriba = r.e; kArriba = r.k || 0; }
+  let eAbrigo = 0;
+  if (o.abrigo) { const r = prenda3(B, Sx, o.abrigo, Math.max(eArriba, eAbajo), kArriba); partes.push(...r.partes); eAbrigo = r.e; }
+  if (o.extra) partes.push(...prenda3(B, Sx, o.extra, Math.max(eArriba, eAbrigo)).partes);
+  return partes;
+}
+
+
+/* ---------- Estado ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const HUECOS = ["arriba", "abajo", "abrigo", "calzado", "extra"];
+const HUECO_N = { arriba: "Arriba", abajo: "Abajo", abrigo: "Encima", calzado: "Calzado", extra: "Complemento" };
+const OCASIONES = { diario: "Diario", trabajo: "Trabajo", salir: "Salir", deporte: "Deporte" };
+const PATRONES = ["liso", "rayas", "cuadros"], CORTES = ["ajustado", "regular", "holgado", "boxy", "oversize"], ESTILOS = ["deportivo", "informal", "arreglado", "formal"];
+
+const S = {
+  medidas: { ...MEDIDAS_DEF },
+  prendas: [],
+  guardados: [],
+  diario: [],
+  outfit: { arriba: null, abajo: null, abrigo: null, calzado: null, extra: null },
+  ocasion: "diario", temp: 18,
+  vista: "probador", modo: "2d", espalda: false, nube: false, nota: "",
+};
+
+const esHex = (v) => (/^#[0-9a-f]{6}$/i.test(v || "") ? v.toLowerCase() : "");
+function limpiaLogos(L) {
+  if (!Array.isArray(L)) return [];
+  return L.slice(0, 3).map((l) => {
+    if (!l || typeof l !== "object") return null;
+    return {
+      lado: ["izquierda", "centro", "derecha"].includes(l.lado) ? l.lado : "centro",
+      altura: ["arriba", "medio", "abajo"].includes(l.altura) ? l.altura : "medio",
+      forma: ["circulo", "escudo", "rectangulo", "texto"].includes(l.forma) ? l.forma : "circulo",
+      color: esHex(l.color) || "#ffffff", color2: esHex(l.color2),
+      texto: String(l.texto || "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3),
+      tam: l.tam === "grande" ? "grande" : "pequeno",
+      img: typeof l.img === "string" && l.img.startsWith("data:image/") && l.img.length < 40000 ? l.img : "",
+    };
+  }).filter(Boolean);
+}
+const esFoto = (v, max) => (typeof v === "string" && v.startsWith("data:image/") && v.length < max ? v : "");
+const parFotos = (v) => (Array.isArray(v) ? [esFoto(v[0], 120000), esFoto(v[1], 120000)] : ["", ""]);
+/* Si no se sabe el tejido, el más probable por el tipo y el nombre. "ninguno" es no saberlo a propósito. */
+function tejidoPorDefecto(p) {
+  if (p.tejido === "ninguno") return "";
+  const n = String(p.nombre || "").toLowerCase();
+  if (/vaquer|jean|denim/.test(n)) return "vaquero";
+  if (/pana/.test(n)) return "pana";
+  if (/lino/.test(n)) return "lino";
+  if (/técnic|tecnic|deport|correr|chándal|chandal/.test(n) && ["camiseta", "tirantes", "corto", "pantalon"].includes(p.tipo)) return "tecnico";
+  return { jersey: "punto", bufanda: "punto", sudadera: "felpa", camiseta: "algodon", tirantes: "algodon", polo: "algodon", camisa: "algodon" }[p.tipo] || "";
+}
+function limpiaPrenda(p) {
+  if (!p || !TIPOS[p.tipo]) return null;
+  const o = limpiaPrenda0(p);
+  /* "foto" solo vale si hay recorte de la foto que poner */
+  if (p.patron === "foto" && (o.tex || o.texP[0] || o.texP[1])) o.patron = "foto";
+  return o;
+}
+function limpiaPrenda0(p) {
+  return {
+    id: String(p.id || nuevoId()).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) || nuevoId(),
+    nombre: String(p.nombre || TIPOS[p.tipo].n).slice(0, 60),
+    tipo: p.tipo,
+    color: /^#[0-9a-f]{6}$/i.test(p.color || "") ? p.color.toLowerCase() : "#8a8f98",
+    patron: PATRONES.includes(p.patron) ? p.patron : "liso",
+    corte: CORTES.includes(p.corte) ? p.corte : "regular",
+    abrigo: clamp(Math.round(Number(p.abrigo) || 2), 1, 3),
+    estilo: ESTILOS.includes(p.estilo) ? p.estilo : "informal",
+    tejido: TEJIDOS[p.tejido] ? p.tejido : tejidoPorDefecto(p),
+    foto: typeof p.foto === "string" && p.foto.startsWith("data:image/") ? p.foto : "",
+    creado: Number(p.creado) || Date.now(),
+    revisar: !!p.revisar,
+    fav: !!p.fav, lavando: !!p.lavando, guardada: !!p.guardada,
+    logos: limpiaLogos(p.logos),
+    tex: typeof p.tex === "string" && p.tex.startsWith("data:image/") && p.tex.length < 160000 ? p.tex : "",
+    texB: typeof p.texB === "string" && p.texB.startsWith("data:image/") && p.texB.length < 160000 ? p.texB : "",
+    texM: parFotos(p.texM), texMB: parFotos(p.texMB), texP: parFotos(p.texP), texPB: parFotos(p.texPB),
+    manga: ["corta", "larga", "sin"].includes(p.manga) ? p.manga : "",
+    cuello: p.cuello === "alto" ? "alto" : "",
+    colorMangas: esHex(p.colorMangas),
+    colorTela: esHex(p.colorTela),
+  };
+}
+function limpiaMedidas(m) {
+  const out = { ...MEDIDAS_DEF };
+  for (const k in MEDIDAS_LIM) { const v = Number(m && m[k]); if (Number.isFinite(v)) out[k] = clamp(Math.round(v), ...MEDIDAS_LIM[k]); }
+  return out;
+}
+function limpiaGuardado(g) {
+  if (!g) return null;
+  const o = { id: String(g.id || nuevoId()).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) || nuevoId(), nombre: String(g.nombre || "Outfit").slice(0, 50), creado: Number(g.creado) || Date.now() };
+  for (const h of HUECOS) o[h] = typeof g[h] === "string" && g[h] ? g[h] : null;
+  return HUECOS.some((h) => o[h]) ? o : null;
+}
+/* diario: qué te pusiste cada día. [{ f: "2026-11-14", ids: [...] }], como mucho 120 días */
+function limpiaDiario(v) {
+  if (!Array.isArray(v)) return [];
+  return v.filter((e) => e && /^\d{4}-\d{2}-\d{2}$/.test(e.f) && Array.isArray(e.ids)).map((e) => ({ f: e.f, ids: e.ids.filter((x) => typeof x === "string").slice(0, 6) })).sort((a, b) => (a.f < b.f ? -1 : 1)).slice(-120);
+}
+const fechaDe = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const hoy = () => fechaDe(new Date());
+const diasDesde = (f) => Math.round((new Date(hoy() + "T12:00").getTime() - new Date(f + "T12:00").getTime()) / 864e5);
+const usos = (id) => S.diario.filter((e) => e.ids.includes(id)).length;
+function ultimaVez(id) { for (let i = S.diario.length - 1; i >= 0; i--) if (S.diario[i].ids.includes(id)) return diasDesde(S.diario[i].f); return null; }
+const disponible = (p) => !p.lavando && !p.guardada;
+function aplica(d) {
+  if (!d) return;
+  if (d.medidas) S.medidas = limpiaMedidas(d.medidas);
+  if (Array.isArray(d.prendas)) S.prendas = d.prendas.map(limpiaPrenda).filter(Boolean).sort((a, b) => a.creado - b.creado);
+  if (Array.isArray(d.guardados)) S.guardados = d.guardados.map(limpiaGuardado).filter(Boolean).sort((a, b) => a.creado - b.creado);
+  if (Array.isArray(d.diario)) S.diario = limpiaDiario(d.diario);
+  if (d.outfit) for (const h of HUECOS) S.outfit[h] = typeof d.outfit[h] === "string" ? d.outfit[h] : null;
+  if (OCASIONES[d.ocasion]) S.ocasion = d.ocasion;
+  if (Number.isFinite(Number(d.temp))) S.temp = clamp(Math.round(Number(d.temp)), -5, 38);
+  if (d.modo === "3d" || d.modo === "2d") S.modo = d.modo;
+  podaOutfit();
+}
+const nuevoId = () => "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const prenda = (id) => S.prendas.find((p) => p.id === id) || null;
+function podaOutfit() { for (const h of HUECOS) if (S.outfit[h] && !prenda(S.outfit[h])) S.outfit[h] = null; }
+const IDEAS = {};   /* hueco -> prenda de prueba que no está en el armario (no se guarda) */
+const sinIdeas = () => { for (const h of HUECOS) delete IDEAS[h]; };
+function outfitObj() { const o = {}; for (const h of HUECOS) o[h] = IDEAS[h] || prenda(S.outfit[h]); return o; }
+
+/* ---------- Guardado: cuenta de Claude si se puede, navegador si no ---------- */
+const LS = "armario.v1";
+let perfilRef = null, prendasRef = null, outfitsRef = null;
+function lsLoad() { try { return JSON.parse(localStorage.getItem(LS) || "null"); } catch { return null; } }
+function lsSave() {
+  try {
+    const txt = JSON.stringify({ medidas: S.medidas, prendas: S.prendas, guardados: S.guardados, diario: S.diario, outfit: S.outfit, ocasion: S.ocasion, temp: S.temp, modo: S.modo });
+    S.usado = txt.length;
+    localStorage.setItem(LS, txt);
+    S.lleno = false;
+  } catch { S.lleno = true; }
+  if (typeof pintaDonde === "function") try { pintaDonde(); } catch {}
+}
+const colas = new Map();
+function enCola(k, fn) {
+  const next = (colas.get(k) || Promise.resolve()).catch(() => {}).then(fn);
+  colas.set(k, next);
+  return next;
+}
+function falloNube() { perfilRef = prendasRef = outfitsRef = null; S.nube = false; pintaDonde(); }
+const perfilDatos = () => ({ medidas: { ...S.medidas }, diario: S.diario, outfit: { ...S.outfit }, ocasion: S.ocasion, temp: S.temp });
+let tPerfil = 0;
+function guardaPerfil() {
+  lsSave();
+  clearTimeout(tPerfil);
+  tPerfil = setTimeout(() => { if (perfilRef) enCola("perfil", () => perfilRef.set(perfilDatos())).catch(falloNube); }, 600);
+}
+function guardaPrenda(p) {
+  lsSave();
+  if (prendasRef) { const { id, ...d } = p; enCola("p" + id, () => prendasRef.doc(id).set(d)).catch(falloNube); }
+}
+function borraPrenda(id) {
+  lsSave();
+  if (prendasRef) enCola("p" + id, () => prendasRef.doc(id).delete()).catch(falloNube);
+}
+function guardaGuardado(g) {
+  lsSave();
+  if (outfitsRef) { const { id, ...d } = g; enCola("o" + id, () => outfitsRef.doc(id).set(d)).catch(falloNube); }
+}
+function borraGuardado(id) {
+  lsSave();
+  if (outfitsRef) enCola("o" + id, () => outfitsRef.doc(id).delete()).catch(falloNube);
+}
+/* tras borrar prendas: los outfits guardados dejan de apuntar a ellas, y los que quedan vacíos se van */
+function podaGuardados() {
+  S.guardados = S.guardados.filter((g) => {
+    let cambio = false;
+    for (const h of HUECOS) if (g[h] && !prenda(g[h])) { g[h] = null; cambio = true; }
+    if (!HUECOS.some((h) => g[h])) { borraGuardado(g.id); return false; }
+    if (cambio) guardaGuardado(g);
+    return true;
+  });
+}
+const conTiempo = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("tiempo")), ms))]);
+
+async function conectaNube() {
+  if (!window.claude || !window.claude.use) return;
+  try {
+    const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+    if (!db || !user) return;
+    const uid = await user.id();
+    if (!uid) return;
+    const pr = db.doc("data/users/" + uid + "/perfil"), col = pr.collection("prendas"), colO = pr.collection("outfits");
+    const [ps, qs, os] = await conTiempo(Promise.all([pr.get(), col.get(), colO.get()]), 10000);
+    perfilRef = pr; prendasRef = col; outfitsRef = colO; S.nube = true;
+    const remotas = qs.docs.map((d) => ({ ...d.data(), id: d.id }));
+    const remotosO = os.docs.map((d) => ({ ...d.data(), id: d.id }));
+    if (!ps.exists && !remotas.length) {
+      /* primera vez con cuenta: sube lo que hubiera en este navegador */
+      enCola("perfil", () => pr.set(perfilDatos())).catch(falloNube);
+      for (const p of S.prendas) guardaPrenda(p);
+      for (const g of S.guardados) guardaGuardado(g);
+    } else {
+      const locales = S.guardados;
+      aplica({ ...(ps.exists ? ps.data() : {}), prendas: remotas, guardados: remotosO });
+      /* outfits guardados solo en este navegador: se conservan y se suben */
+      if (!remotosO.length && locales.length) { S.guardados = locales; podaGuardados(); for (const g of S.guardados) guardaGuardado(g); }
+      lsSave();
+    }
+    pintaTodo();
+  } catch { perfilRef = prendasRef = outfitsRef = null; S.nube = false; }
+}
+
+/* ---------- Reconocer la prenda en la foto ---------- */
+let sample = null, iaFotos = false;
+async function conectaIA() {
+  if (!window.claude || !window.claude.use) return;
+  try {
+    sample = await claude.use("sample");
+    if (!sample) return;
+    const lim = await sample.limits().catch(() => null);
+    iaFotos = !!(lim && lim.images);
+  } catch { sample = null; }
+}
+const PROMPT_FOTO = `Eres el reconocedor de prendas de una app de armario. En la foto hay una prenda de ropa o un calzado (si hay varias, fíjate en la principal). Responde solo con un objeto JSON con estas claves:
+"nombre": nombre corto en español, de 2 a 4 palabras, por ejemplo "Camisa azul de rayas";
+"tipo": uno de camiseta, tirantes (camiseta sin mangas), polo, camisa, jersey (suéter: cualquier prenda de arriba tejida en punto o lana, aunque lleve cremallera, cuello alto o dibujo), sudadera (de felpa de algodón, con o sin capucha, con o sin cremallera), pantalon, corto, falda, vestido, chaqueta, abrigo, chaleco, zapatillas, zapatos, botas, sandalias, gorra, bufanda (el más parecido);
+"color": color principal de la tela en hex "#rrggbb" (no el del fondo); si tiene varios, el que más superficie ocupa;
+"patron": liso, rayas, cuadros o foto. Usa foto cuando la prenda tiene un diseño propio que ocupa buena parte de la superficie y no se puede resumir como liso, rayas o cuadros: paneles de varios colores, un estampado o dibujo grande, letras grandes;
+"manga": corta, larga o sin, para prendas de arriba, vestidos y chaquetas (corta si no pasa del codo); en el resto, "";
+"cuello": alto si la prenda sube por el cuello (cuello alto, cuello mao, media cremallera con el cuello subido); si no, normal;
+"colorMangas": color principal de las mangas en hex si es distinto del color del cuerpo; si no, "";
+"cuerpo": para prendas de arriba, vestidos y chaquetas, 6 puntos [x, y] que marcan el contorno del cuerpo de la prenda (sin mangas), en este orden: punta del hombro izquierdo, base del cuello a la izquierda, base del cuello a la derecha, punta del hombro derecho, esquina derecha del bajo, esquina izquierda del bajo (si tiene capucha, déjala fuera: los puntos del cuello van donde la capucha se une al cuerpo). Para una falda, 4 puntos: cintura izquierda, cintura derecha, bajo derecho, bajo izquierdo. En el resto de prendas, null;
+"mangaIzq" y "mangaDer": si la prenda tiene mangas son obligatorias, aunque se vean a medias o cortadas por el borde de la foto: 6 puntos [x, y] de cada una (la que queda a la izquierda de la foto y la que queda a la derecha), siguiendo su contorno en este orden: donde la manga se une al hombro, el codo por el borde de fuera, el puño por el borde de fuera, el puño por el borde de dentro, el codo por el borde de dentro, la axila. Si la manga está doblada, los puntos del codo van en el doblez. Si no hay mangas, null;
+"piernaIzq" y "piernaDer": solo para pantalones largos y cortos, 5 puntos [x, y] de cada pernera (la de la izquierda de la foto y la de la derecha), en este orden: la cintura en el costado, la cintura en el centro de la prenda, la entrepierna, el bajo por dentro, el bajo por fuera. En el resto, null;
+Todos los puntos van en fracciones de 0 a 1 del ancho (x) y del alto (y) de la imagen, con izquierda y derecha tal como se ven en la foto. Coloca cada punto un poco hacia dentro de la tela, nunca sobre el fondo;
+"corte": ajustado, regular, holgado, boxy (ancha y corta, de hombro caído) u oversize (ancha y larga);
+"abrigo": 1 (ligera), 2 (media) o 3 (abrigada);
+"estilo": deportivo, informal, arreglado o formal;
+"tejido": mira de cerca la textura de la tela y elige uno de: algodon (punto fino liso, como una camiseta o una camisa), punto (tejido de punto grueso o lana, se ven las puntadas o el canalé: suéteres, bufandas), felpa (algodón grueso de sudadera), vaquero (denim), pana, lino, tecnico (sintético deportivo, liso y algo brillante), polar, cuero, impermeable (nailon, cortavientos, plumífero); o "ninguno" si no se distingue. El tejido manda sobre el tipo: una prenda de arriba de punto grueso es jersey, no sudadera ni camiseta;
+"logos": lista (máximo 3, vacía si no hay ninguno o si "patron" es foto) con los logos, escudos, marcas o estampados que se vean sobre la prenda. Cada uno es un objeto con:
+  "lado": izquierda, centro o derecha de la prenda, tal como se ve en la foto;
+  "altura": arriba, medio o abajo de la prenda;
+  "forma": circulo, escudo, rectangulo o texto;
+  "color": color principal del logo en hex; "color2": su segundo color en hex, o "";
+  "texto": las letras que se lean, máximo 3 caracteres, o "";
+  "tam": pequeno o grande (grande si ocupa buena parte de la prenda);
+  "caja": [x0, y0, x1, y1], el rectángulo que encierra el logo en la foto, en fracciones de 0 a 1 del ancho y del alto de la imagen (x0, y0 es la esquina superior izquierda). Ajústalo bien al logo.
+Ejemplo: {"nombre":"Short rojo deportivo","tipo":"corto","color":"#d9372c","patron":"foto","corte":"regular","abrigo":1,"estilo":"deportivo","tejido":"tecnico","manga":"","cuello":"normal","colorMangas":"","cuerpo":null,"mangaIzq":null,"mangaDer":null,"piernaIzq":[[0.2,0.41],[0.53,0.41],[0.53,0.62],[0.5,0.95],[0.05,0.93]],"piernaDer":[[0.93,0.41],[0.53,0.41],[0.53,0.62],[0.56,0.97],[0.97,0.9]],"logos":[]}`;
+
+/* Recorta cada logo de la foto del usuario para ponerlo tal cual sobre el dibujo. */
+function recortaLogos(L, lienzo) {
+  if (!Array.isArray(L)) return [];
+  return L.slice(0, 3).map((l) => {
+    if (!l || typeof l !== "object") return null;
+    const o = { ...l, img: "" }, c = Array.isArray(l.caja) ? l.caja.map(Number) : [];
+    if (lienzo && c.length === 4 && c.every((v) => Number.isFinite(v) && v >= 0 && v <= 1) && c[2] > c[0] && c[3] > c[1]) {
+      const W = lienzo.width, Hh = lienzo.height, w = (c[2] - c[0]) * W, h = (c[3] - c[1]) * Hh;
+      if (w >= 8 && h >= 8 && w * h < W * Hh * 0.6) {
+        /* cuadrado centrado en el logo, con un pequeño margen */
+        const lado = Math.min(Math.max(w, h) * 1.12, W, Hh);
+        const x = clamp((c[0] + c[2]) / 2 * W - lado / 2, 0, W - lado), y = clamp((c[1] + c[3]) / 2 * Hh - lado / 2, 0, Hh - lado);
+        try {
+          const k = document.createElement("canvas"); k.width = k.height = 112;
+          k.getContext("2d").drawImage(lienzo, x, y, lado, lado, 0, 0, 112, 112);
+          o.img = k.toDataURL("image/jpeg", 0.8);
+        } catch {}
+      }
+    }
+    return o;
+  }).filter(Boolean);
+}
+/* Recorta el cuerpo de la prenda de la foto para usarlo como su dibujo. */
+function recorta(c, lienzo, max, min, giro) {
+  c = Array.isArray(c) ? c.map(Number) : [];
+  if (!lienzo || c.length !== 4 || !c.every((v) => Number.isFinite(v) && v >= 0 && v <= 1) || c[2] - c[0] < min || c[3] - c[1] < min) return "";
+  const W = lienzo.width, Hh = lienzo.height;
+  /* un poco hacia dentro, para no coger fondo en los bordes */
+  const mx = (c[2] - c[0]) * 0.035, my = (c[3] - c[1]) * 0.012;
+  const x = (c[0] + mx) * W, y = (c[1] + my) * Hh, w = (c[2] - c[0] - 2 * mx) * W, h = (c[3] - c[1] - 2 * my) * Hh;
+  try {
+    const k = Math.min(1, max / Math.max(w, h)), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+    const cv = document.createElement("canvas"), g = cv.getContext("2d");
+    /* una manga extendida hacia el lado se gira para que el hombro quede arriba y el puño abajo */
+    const gira = giro && w > h * 1.15;
+    cv.width = gira ? ch : cw; cv.height = gira ? cw : ch;
+    if (gira) { g.translate(cv.width / 2, cv.height / 2); g.rotate(giro * Math.PI / 2); g.drawImage(lienzo, x, y, w, h, -cw / 2, -ch / 2, cw, ch); }
+    else g.drawImage(lienzo, x, y, w, h, 0, 0, cw, ch);
+    return cv.toDataURL("image/jpeg", 0.8);
+  } catch { return ""; }
+}
+/* De las cajas que da Claude a los recortes que usa el dibujo, según el tipo de prenda. */
+/* n puntos [x, y] entre 0 y 1, llevados a píxeles del lienzo y metidos un poco hacia dentro. */
+function puntos(v, n, lienzo) {
+  if (!Array.isArray(v) || v.length !== n) return null;
+  const ps = v.map((q) => (Array.isArray(q) ? [Number(q[0]), Number(q[1])] : [NaN, NaN]));
+  if (!ps.every((q) => Number.isFinite(q[0]) && Number.isFinite(q[1]) && q[0] >= -0.02 && q[0] <= 1.02 && q[1] >= -0.02 && q[1] <= 1.02)) return null;
+  const cx = ps.reduce((t, q) => t + q[0], 0) / n, cy = ps.reduce((t, q) => t + q[1], 0) / n;
+  return ps.map((q) => [clamp(lerp(q[0], cx, 0.05), 0, 1) * (lienzo.width - 1), clamp(lerp(q[1], cy, 0.04), 0, 1) * (lienzo.height - 1)]);
+}
+const largoDe = (pl) => pl.slice(1).reduce((t, q, i) => t + Math.hypot(q[0] - pl[i][0], q[1] - pl[i][1]), 0);
+/* punto de una línea quebrada a la fracción t de su longitud */
+function enLinea(pl, t) {
+  const tot = largoDe(pl) || 1;
+  let d = clamp(t, 0, 1) * tot;
+  for (let i = 1; i < pl.length; i++) {
+    const l = Math.hypot(pl[i][0] - pl[i - 1][0], pl[i][1] - pl[i - 1][1]);
+    if (d <= l || i === pl.length - 1) { const k = l ? clamp(d / l, 0, 1) : 0; return [lerp(pl[i - 1][0], pl[i][0], k), lerp(pl[i - 1][1], pl[i][1], k)]; }
+    d -= l;
+  }
+  return pl[pl.length - 1];
+}
+/* Endereza un trozo de la foto delimitado por dos bordes (líneas quebradas) y lo deja como un rectángulo de tela, sin fondo.
+   modo "filas": los bordes son el izquierdo y el derecho, recorridos de arriba abajo.
+   modo "columnas": los bordes son el de arriba y el de abajo, recorridos de izquierda a derecha. */
+/* ---- separar tela de fondo por color ---- */
+/* color en un espacio donde el brillo pesa menos que el tono: las sombras de la tela no la convierten en fondo */
+const aYC = (r, g, b) => [0.5 * (0.299 * r + 0.587 * g + 0.114 * b), 128 + 0.564 * (b - (0.299 * r + 0.587 * g + 0.114 * b)), 128 + 0.713 * (r - (0.299 * r + 0.587 * g + 0.114 * b))];
+const d2 = (p, q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2;
+function grupos(ms, k) {
+  if (ms.length < k * 4) return ms.length ? [ms.reduce((t, m) => [t[0] + m[0] / ms.length, t[1] + m[1] / ms.length, t[2] + m[2] / ms.length], [0, 0, 0])] : [];
+  let cs = Array.from({ length: k }, (_, i) => ms[Math.floor((i + 0.5) * ms.length / k)].slice());
+  for (let it = 0; it < 8; it++) {
+    const acc = cs.map(() => [0, 0, 0, 0]);
+    for (const m of ms) { let bi = 0, bd = Infinity; cs.forEach((c, i) => { const d = d2(m, c); if (d < bd) { bd = d; bi = i; } }); const q = acc[bi]; q[0] += m[0]; q[1] += m[1]; q[2] += m[2]; q[3]++; }
+    cs = acc.map((q, i) => (q[3] ? [q[0] / q[3], q[1] / q[3], q[2] / q[3]] : cs[i]));
+  }
+  return cs;
+}
+function dentro(pol, x, y) {
+  let c = false;
+  for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) {
+    const a = pol[i], b = pol[j];
+    if ((a[1] > y) !== (b[1] > y) && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) c = !c;
+  }
+  return c;
+}
+const escala = (pol, k) => { const cx = pol.reduce((t, q) => t + q[0], 0) / pol.length, cy = pol.reduce((t, q) => t + q[1], 0) / pol.length; return pol.map((q) => [cx + (q[0] - cx) * k, cy + (q[1] - cy) * k]); };
+/* Aprende los colores de la tela (interior de las piezas principales) y del fondo (fuera de todas las piezas).
+   Devuelve una función esFondo(r, g, b), o null si no hay con qué comparar. */
+function clasificador(src, W, Hh, principales, todas) {
+  const tela = [], fondo = [], int = principales.map((p) => escala(p, 0.55)), ext = todas.map((p) => escala(p, 1.3));
+  for (let y = 2; y < Hh; y += 6) for (let x = 2; x < W; x += 6) {
+    const i = (y * W + x) * 4, m = aYC(src[i], src[i + 1], src[i + 2]);
+    if (int.some((p) => dentro(p, x, y))) tela.push(m);
+    else if (!ext.some((p) => dentro(p, x, y))) fondo.push(m);
+  }
+  if (tela.length < 30 || fondo.length < 30) return null;
+  const ct = grupos(tela, 5);
+  /* un "fondo" que se parece a la tela (una capucha, la otra manga) no cuenta como fondo */
+  const cf = grupos(fondo, 6).filter((f) => ct.every((t) => d2(f, t) > 22 * 22));
+  if (!cf.length) return null;
+  return (r, g, b) => {
+    const m = aYC(r, g, b);
+    let dt = Infinity, df = Infinity;
+    for (const t of ct) dt = Math.min(dt, d2(m, t));
+    for (const f of cf) df = Math.min(df, d2(m, f));
+    return df < dt * 0.55;
+  };
+}
+/* Endereza un trozo de la foto delimitado por dos bordes (líneas quebradas) y lo deja como un rectángulo de tela.
+   modo "filas": los bordes son el izquierdo y el derecho, recorridos de arriba abajo.
+   modo "columnas": los bordes son el de arriba y el de abajo, recorridos de izquierda a derecha.
+   Si se da esFondo, lo que sea fondo se rellena con la tela vecina. Devuelve { url, tapado (0 a 1), color medio de la tela }. */
+function endereza(lienzo, src, a, b, modo, max, esFondo) {
+  const nada = { url: "", tapado: 0, color: "" };
+  try {
+    const ancho = modo === "filas" ? (Math.hypot(a[0][0] - b[0][0], a[0][1] - b[0][1]) + Math.hypot(a[a.length - 1][0] - b[b.length - 1][0], a[a.length - 1][1] - b[b.length - 1][1])) / 2 : (largoDe(a) + largoDe(b)) / 2;
+    const alto = modo === "filas" ? (largoDe(a) + largoDe(b)) / 2 : (Math.hypot(a[0][0] - b[0][0], a[0][1] - b[0][1]) + Math.hypot(a[a.length - 1][0] - b[b.length - 1][0], a[a.length - 1][1] - b[b.length - 1][1])) / 2;
+    if (ancho < 12 || alto < 12) return nada;
+    const k = Math.min(1, max / Math.max(ancho, alto)), w = Math.max(8, Math.round(ancho * k)), h = Math.max(8, Math.round(alto * k));
+    const W = lienzo.width, Hh = lienzo.height;
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    const g = cv.getContext("2d"), out = g.createImageData(w, h), o = out.data, mal = new Uint8Array(w * h);
+    const A = [], Bq = [], n = modo === "filas" ? h : w;
+    for (let i = 0; i < n; i++) { A.push(enLinea(a, i / (n - 1))); Bq.push(enLinea(b, i / (n - 1))); }
+    let nMal = 0, sr = 0, sg = 0, sb = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = modo === "filas" ? y : x, t = modo === "filas" ? x / (w - 1) : y / (h - 1);
+      const sx = clamp(Math.round(lerp(A[i][0], Bq[i][0], t)), 0, W - 1), sy = clamp(Math.round(lerp(A[i][1], Bq[i][1], t)), 0, Hh - 1);
+      const si = (sy * W + sx) * 4, di = (y * w + x) * 4;
+      o[di] = src[si]; o[di + 1] = src[si + 1]; o[di + 2] = src[si + 2]; o[di + 3] = 255;
+      if (esFondo && esFondo(src[si], src[si + 1], src[si + 2])) { mal[y * w + x] = 1; nMal++; }
+      else { sr += src[si]; sg += src[si + 1]; sb += src[si + 2]; }
+    }
+    const tapado = nMal / (w * h), nb = w * h - nMal;
+    if (nMal && tapado < 0.8) {
+      /* quita motas sueltas: un punto de "fondo" rodeado de tela es tela (una arruga, una sombra) */
+      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+        const p = y * w + x;
+        if (mal[p] && mal[p - 1] + mal[p + 1] + mal[p - w] + mal[p + w] <= 1) mal[p] = 0;
+      }
+      /* y engorda un poco el fondo, para llevarse el borde mezclado */
+      const eng = mal.slice();
+      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const p = y * w + x; if (!mal[p] && (mal[p - 1] || mal[p + 1] || mal[p - w] || mal[p + w])) eng[p] = 1; }
+      /* cada fila: el hueco se rellena con la tela más cercana de esa fila; las filas sin tela copian a la vecina */
+      const vacia = new Uint8Array(h);
+      for (let y = 0; y < h; y++) {
+        let izq = -1; const der = new Int32Array(w); let ult = -1;
+        for (let x = w - 1; x >= 0; x--) { if (!eng[y * w + x]) ult = x; der[x] = ult; }
+        if (ult < 0) { vacia[y] = 1; continue; }
+        for (let x = 0; x < w; x++) {
+          if (!eng[y * w + x]) { izq = x; continue; }
+          const dx = der[x], fx = izq < 0 ? dx : dx < 0 ? izq : x - izq <= dx - x ? izq : dx;
+          const s0 = (y * w + fx) * 4, d0 = (y * w + x) * 4;
+          o[d0] = o[s0]; o[d0 + 1] = o[s0 + 1]; o[d0 + 2] = o[s0 + 2];
+        }
+      }
+      for (let y = 0; y < h; y++) if (vacia[y]) {
+        let f = -1;
+        for (let d = 1; d < h && f < 0; d++) { if (y - d >= 0 && !vacia[y - d]) f = y - d; else if (y + d < h && !vacia[y + d]) f = y + d; }
+        if (f >= 0) o.set(o.subarray(f * w * 4, (f + 1) * w * 4), y * w * 4);
+      }
+    }
+    g.putImageData(out, 0, 0);
+    return { url: cv.toDataURL("image/jpeg", 0.82), tapado, color: nb ? rgbToHex(sr / nb, sg / nb, sb / nb) : "" };
+  } catch { return nada; }
+}
+/* De los contornos que da Claude a la tela enderezada que usa el dibujo, según el tipo de prenda. */
+function texturas(j, lienzo, tipo) {
+  const hu = TIPOS[tipo].hueco, o = { tex: "", texM: ["", ""], texP: ["", ""], colorTela: "" };
+  if (!j || typeof j !== "object" || !lienzo) return o;
+  let src;
+  try { src = lienzo.getContext("2d").getImageData(0, 0, lienzo.width, lienzo.height).data; } catch { return o; }
+  const W = lienzo.width, Hh = lienzo.height;
+  /* manga: 6 puntos siguiendo el contorno [hombro, codo fuera, puño fuera, puño dentro, codo dentro, axila], o los 4 de antes [hombro, axila, puño axila, puño hombro] */
+  const manga = (v) => { const m6 = puntos(v, 6, lienzo); if (m6) return { fuera: [m6[0], m6[1], m6[2]], dentro: [m6[5], m6[4], m6[3]], pol: m6 }; const m4 = puntos(v, 4, lienzo); return m4 ? { fuera: [m4[0], m4[3]], dentro: [m4[1], m4[2]], pol: [m4[0], m4[3], m4[2], m4[1]] } : null; };
+  if (hu === "arriba" || hu === "abrigo") {
+    const c = puntos(j.cuerpo, 6, lienzo), mi = manga(j.mangaIzq), md = manga(j.mangaDer);
+    const todas = [c, mi && mi.pol, md && md.pol].filter(Boolean);
+    const fondo = c ? clasificador(src, W, Hh, [c], todas) : null;
+    if (c) { const r = endereza(lienzo, src, [c[0], c[1], c[2], c[3]], [c[5], c[4]], "columnas", 320, fondo); o.tex = r.url; o.colorTela = r.color; }
+    /* una manga que resulta ser casi toda fondo está mal marcada: mejor lisa que con manta */
+    if (mi) { const r = endereza(lienzo, src, mi.fuera, mi.dentro, "filas", 170, fondo); if (r.tapado < 0.6) o.texM[0] = r.url; }
+    if (md) { const r = endereza(lienzo, src, md.dentro, md.fuera, "filas", 170, fondo); if (r.tapado < 0.6) o.texM[1] = r.url; }
+  } else if (tipo === "falda") {
+    const c = puntos(j.cuerpo, 4, lienzo);
+    if (c) { const r = endereza(lienzo, src, [c[0], c[1]], [c[3], c[2]], "columnas", 320, clasificador(src, W, Hh, [c], [c])); o.tex = r.url; o.colorTela = r.color; }
+  } else if (hu === "abajo") {
+    /* pernera: [cintura costado, cintura centro, entrepierna, bajo dentro, bajo fuera] */
+    const pi = puntos(j.piernaIzq, 5, lienzo), pd = puntos(j.piernaDer, 5, lienzo), todas = [pi, pd].filter(Boolean);
+    const fondo = todas.length ? clasificador(src, W, Hh, todas, todas) : null;
+    if (pi) { const r = endereza(lienzo, src, [pi[0], pi[4]], [pi[1], pi[2], pi[3]], "filas", 300, fondo); o.texP[0] = r.url; o.colorTela = r.color; }
+    if (pd) { const r = endereza(lienzo, src, [pd[1], pd[2], pd[3]], [pd[0], pd[4]], "filas", 300, fondo); o.texP[1] = r.url; o.colorTela = o.colorTela || r.color; }
+  }
+  return o;
+}
+const hayFoto = (t) => !!(t.tex || t.texM[0] || t.texM[1] || t.texP[0] || t.texP[1]);
+const PROMPT_ESPALDA = (tipo) => `Esta foto es la parte de atrás de una prenda (${TIPOS[tipo].n.toLowerCase()}) extendida. Responde solo con un objeto JSON con estas claves (null en las que no apliquen):
+"cuerpo": para prendas de arriba, vestidos y chaquetas, 6 puntos [x, y] que marcan el contorno del cuerpo de la prenda (sin mangas), en este orden: punta del hombro izquierdo, base del cuello a la izquierda, base del cuello a la derecha, punta del hombro derecho, esquina derecha del bajo, esquina izquierda del bajo (si tiene capucha, déjala fuera: los puntos del cuello van donde la capucha se une al cuerpo). Para una falda, 4 puntos: cintura izquierda, cintura derecha, bajo derecho, bajo izquierdo. En el resto de prendas, null;
+"mangaIzq" y "mangaDer": si la prenda tiene mangas son obligatorias, aunque se vean a medias o cortadas por el borde de la foto: 6 puntos [x, y] de cada una (la que queda a la izquierda de la foto y la que queda a la derecha), siguiendo su contorno en este orden: donde la manga se une al hombro, el codo por el borde de fuera, el puño por el borde de fuera, el puño por el borde de dentro, el codo por el borde de dentro, la axila. Si la manga está doblada, los puntos del codo van en el doblez. Si no hay mangas, null;
+"piernaIzq" y "piernaDer": solo para pantalones largos y cortos, 5 puntos [x, y] de cada pernera (la de la izquierda de la foto y la de la derecha), en este orden: la cintura en el costado, la cintura en el centro de la prenda, la entrepierna, el bajo por dentro, el bajo por fuera. En el resto, null;
+Todos los puntos van en fracciones de 0 a 1 del ancho (x) y del alto (y) de la imagen, con izquierda y derecha tal como se ven en la foto. Coloca cada punto un poco hacia dentro de la tela, nunca sobre el fondo.
+Ejemplo: {"cuerpo":[[0.16,0.24],[0.42,0.2],[0.58,0.2],[0.84,0.24],[0.85,0.93],[0.15,0.93]],"mangaIzq":[[0.16,0.24],[0.07,0.33],[0.01,0.44],[0.05,0.5],[0.12,0.4],[0.17,0.42]],"mangaDer":[[0.84,0.24],[0.93,0.33],[0.99,0.44],[0.95,0.5],[0.88,0.4],[0.83,0.42]],"piernaIzq":null,"piernaDer":null}`;
+/* Piezas que la prenda debería tener y no han salido. */
+function faltan(t, tipo, manga) {
+  const hu = TIPOS[tipo].hueco, f = [];
+  if (hu === "arriba" || hu === "abrigo") {
+    if (!t.tex) f.push("cuerpo");
+    if (manga !== "sin" && tipo !== "tirantes" && tipo !== "chaleco") { if (!t.texM[0]) f.push("mangaIzq"); if (!t.texM[1]) f.push("mangaDer"); }
+  } else if (tipo === "falda") { if (!t.tex) f.push("cuerpo"); }
+  else if (hu === "abajo") { if (!t.texP[0]) f.push("piernaIzq"); if (!t.texP[1]) f.push("piernaDer"); }
+  return f;
+}
+const DEF_PIEZA = {
+  cuerpo: (tipo) => (tipo === "falda"
+    ? '"cuerpo": 4 puntos: cintura izquierda, cintura derecha, bajo derecho, bajo izquierdo.'
+    : '"cuerpo": 6 puntos del cuerpo de la prenda, sin mangas: punta del hombro izquierdo, base del cuello a la izquierda, base del cuello a la derecha, punta del hombro derecho, esquina derecha del bajo, esquina izquierda del bajo.'),
+  mangaIzq: () => '"mangaIzq": 6 puntos de la manga que queda a la izquierda de la foto, siguiendo su contorno: donde se une al hombro, el codo por el borde de fuera, el puño por el borde de fuera, el puño por el borde de dentro, el codo por el borde de dentro, la axila. Si está doblada, los puntos del codo van en el doblez.',
+  mangaDer: () => '"mangaDer": 6 puntos de la manga que queda a la derecha de la foto, siguiendo su contorno: donde se une al hombro, el codo por el borde de fuera, el puño por el borde de fuera, el puño por el borde de dentro, el codo por el borde de dentro, la axila. Si está doblada, los puntos del codo van en el doblez.',
+  piernaIzq: () => '"piernaIzq": 5 puntos de la pernera de la izquierda de la foto: la cintura en el costado, la cintura en el centro de la prenda, la entrepierna, el bajo por dentro, el bajo por fuera.',
+  piernaDer: () => '"piernaDer": 5 puntos de la pernera de la derecha de la foto: la cintura en el costado, la cintura en el centro de la prenda, la entrepierna, el bajo por dentro, el bajo por fuera.',
+};
+const PROMPT_PIEZAS = (tipo, f, atras) => `En esta foto hay una prenda (${TIPOS[tipo].n.toLowerCase()}) extendida${atras ? ", vista por detrás" : ""}. Necesito solo el contorno de ${f.length === 1 ? "una parte" : "estas partes"}, aunque se vea a medias, doblada o cortada por el borde de la foto: marca lo que se vea. Responde solo con un objeto JSON con ${f.length === 1 ? "esta clave" : "estas claves"}; cada punto es [x, y] en fracciones de 0 a 1 del ancho y del alto de la imagen, con izquierda y derecha tal como se ven en la foto, un poco hacia dentro de la tela y nunca sobre el fondo. Usa null solo si esa parte no existe en la prenda.
+${f.map((k) => DEF_PIEZA[k](tipo)).join("\n")}
+Ejemplo de formato: {"mangaIzq":[[0.16,0.24],[0.07,0.33],[0.01,0.44],[0.05,0.5],[0.12,0.4],[0.17,0.42]]}`;
+/* Segundo intento, solo por las piezas que faltan. Si falla, se queda lo que ya había. */
+async function completa(t, r, tipo, manga, atras) {
+  const f = faltan(t, tipo, manga);
+  if (!f.length) return t;
+  try {
+    const j2 = await sample.json(PROMPT_PIEZAS(tipo, f, atras), { images: [r.blob] });
+    t.extra = j2 && typeof j2 === "object" ? j2 : null;
+    const t2 = texturas(j2, r.lienzo, tipo);
+    if (!t.tex) { t.tex = t2.tex; t.colorTela = t.colorTela || t2.colorTela; }
+    for (const i of [0, 1]) { if (!t.texM[i]) t.texM[i] = t2.texM[i]; if (!t.texP[i]) t.texP[i] = t2.texP[i]; }
+  } catch {}
+  return t;
+}
+/* Recortes de la foto de espalda. Devuelve null si no sale ninguno; lanza el error de sample tal cual. */
+const PIEZAS = ["cuerpo", "mangaIzq", "mangaDer", "piernaIzq", "piernaDer"];
+/* los contornos tal como los dio Claude (con lo del segundo intento), para poder retocarlos a mano */
+function contornos(j, extra) { const o = {}; for (const k of PIEZAS) o[k] = (j && Array.isArray(j[k]) && j[k]) || (extra && Array.isArray(extra[k]) && extra[k]) || null; return o; }
+async function reconoceEspalda(r, tipo, manga) {
+  const j = await sample.json(PROMPT_ESPALDA(tipo), { images: [r.blob] });
+  const t = await completa(texturas(j, r.lienzo, tipo), r, tipo, manga || "", true);
+  return hayFoto(t) ? { texB: t.tex, texMB: t.texM, texPB: t.texP, _ptsB: contornos(j, t.extra) } : null;
+}
+/* Pide a Claude los datos de la prenda. Devuelve null si la respuesta no sirve; lanza el error de sample tal cual. */
+async function reconoce(r) {
+  const j = await sample.json(PROMPT_FOTO, { images: [r.blob] });
+  if (!j || typeof j !== "object" || !TIPOS[j.tipo]) return null;
+  const tx = await completa(texturas(j, r.lienzo, j.tipo), r, j.tipo, j.manga, false);
+  j._pts = contornos(j, tx.extra); delete tx.extra;
+  Object.assign(j, tx);
+  /* si hay tela recortada, se usa siempre: es lo que da el detalle real (bolsillos, lavado, estampado) */
+  if (j.tex || j.texP[0] || j.texP[1]) j.patron = "foto";
+  j.logos = j.patron === "foto" ? [] : recortaLogos(j.logos, r.lienzo);
+  return j;
+}
+
+async function leeFoto(file) {
+  let img;
+  if (file instanceof HTMLCanvasElement) img = file;
+  else try { img = await createImageBitmap(file); }
+  catch {
+    img = await new Promise((ok, ko) => {
+      const r = new FileReader();
+      r.onerror = ko;
+      r.onload = () => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = r.result; };
+      r.readAsDataURL(file);
+    });
+  }
+  const lienzo = (max) => {
+    const k = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c;
+  };
+  const mini = lienzo(240), grande = lienzo(1024);
+  /* color medio del centro de la foto, por si no hay reconocimiento */
+  const w = mini.width, h = mini.height;
+  const d = mini.getContext("2d").getImageData(Math.floor(w * 0.35), Math.floor(h * 0.35), Math.ceil(w * 0.3), Math.ceil(h * 0.3)).data;
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+  const blob = await new Promise((ok) => grande.toBlob(ok, "image/jpeg", 0.85));
+  return { foto: mini.toDataURL("image/jpeg", 0.72), color: n ? rgbToHex(r / n, g / n, b / n) : "#8a8f98", blob, lienzo: grande };
+}
+
+/* ---------- Recomendador ---------- */
+const PESO_ESTILO = {
+  diario: { informal: 1, arreglado: 0.6, deportivo: 0.55, formal: 0.2 },
+  trabajo: { arreglado: 1, formal: 0.9, informal: 0.45, deportivo: 0.05 },
+  salir: { arreglado: 1, formal: 0.75, informal: 0.6, deportivo: 0.1 },
+  deporte: { deportivo: 1, informal: 0.35, arreglado: 0, formal: 0 },
+};
+function neutro(hex) {
+  const { h, s, l } = hexToHsl(hex);
+  if (s < 0.17 || l < 0.13 || l > 0.9) return true;
+  if (h > 198 && h < 250 && l < 0.4) return true;   /* marino, vaquero */
+  if (h > 22 && h < 52 && s < 0.45) return true;     /* beige, camel, marrón suave */
+  return false;
+}
+function armonia(a, b) {
+  const A = hexToHsl(a.color), Bc = hexToHsl(b.color), na = neutro(a.color), nb = neutro(b.color);
+  const dl = Math.abs(A.l - Bc.l);
+  if (na && nb) return dl > 0.16 ? 0.85 : 0.5;
+  if (na || nb) return 0.9;
+  let d = Math.abs(A.h - Bc.h); if (d > 180) d = 360 - d;
+  if (d < 28) return dl > 0.15 ? 0.8 : 0.4;
+  if (d > 150) return 0.6;
+  return d < 70 ? 0.5 : 0.25;
+}
+/* Cuánto ayuda o estorba el tejido según el tiempo y la ocasión. */
+function climaTejido(p, T, oc) {
+  const t = p && p.tejido;
+  if (!t) return 0;
+  let s = 0;
+  if (t === "punto" || t === "polar" || t === "pana") s += T <= 14 ? 0.25 : T >= 24 ? -0.5 : 0;
+  if (t === "lino") s += T >= 24 ? 0.3 : T <= 12 ? -0.4 : 0;
+  if (t === "cuero") s += T >= 24 ? -0.4 : 0;
+  if (t === "impermeable") s += T >= 26 ? -0.3 : 0;
+  if (t === "tecnico") s += oc === "deporte" ? 0.3 : oc === "trabajo" ? -0.3 : 0;
+  return s;
+}
+function objetivo(T) {
+  if (T >= 25) return { arriba: 1, abajo: 1, abrigo: 0 };
+  if (T >= 19) return { arriba: 1.4, abajo: 1.7, abrigo: 0 };
+  if (T >= 13) return { arriba: 2, abajo: 2, abrigo: 2 };
+  if (T >= 6) return { arriba: 2.4, abajo: 2.2, abrigo: 2.5 };
+  return { arriba: 3, abajo: 2.6, abrigo: 3 };
+}
+let vistos = [];
+function recomienda(evita) {
+  const T = S.temp, obj = objetivo(T), pe = PESO_ESTILO[S.ocasion];
+  const de = (h) => S.prendas.filter((p) => TIPOS[p.tipo].hueco === h && disponible(p));
+  const reciente = (p) => { const u = ultimaVez(p.id); return u !== null && u >= 1 && u <= 2; };
+  const arr = de("arriba"), aba = de("abajo"), cal = de("calzado"), abr = de("abrigo");
+  const tops = arr.filter((p) => p.tipo !== "vestido"), vest = arr.filter((p) => p.tipo === "vestido");
+  if ((!tops.length || !aba.length) && !vest.length) return null;
+  const capas = T >= 21 ? [null] : T < 16 && abr.length ? abr : [null, ...abr];
+  const zap = cal.length ? cal : [null];
+  const combos = [];
+  const punt = (a, b, z, c) => {
+    const ps = [a, b, z, c].filter(Boolean);
+    let s = (ps.reduce((t, p) => t + pe[p.estilo], 0) / ps.length) * 2.2;
+    s -= Math.abs(a.abrigo - obj.arriba) * 0.5;
+    for (const q of ps) s += climaTejido(q, T, S.ocasion);
+    if (b) s -= Math.abs(b.abrigo - obj.abajo) * 0.4;
+    if (a.tipo === "vestido") s -= Math.abs(a.abrigo - obj.abajo) * 0.3;
+    if (c) s -= Math.abs(c.abrigo - obj.abrigo) * 0.45 + (T >= 16 ? 0.25 : 0);
+    if (T < 17 && ((b && (b.tipo === "corto" || b.tipo === "falda")) || a.tipo === "vestido")) s -= (17 - T) * 0.08;
+    if (T > 24 && b && b.tipo === "pantalon") s -= 0.25;
+    if (z && z.tipo === "botas") s -= T > 20 ? 0.6 : T < 10 ? -0.2 : 0;
+    let h = 0, w = 0;
+    const par = (x, y, k) => { if (x && y) { h += armonia(x, y) * k; w += k; } };
+    par(a, b, 1); par(c, a, 0.6); par(c, b || a, 0.5); par(z, b || a, 0.4); par(z, c, 0.2);
+    if (w) s += (h / w) * 1.6;
+    if (ps.filter((p) => p.patron !== "liso").length > 1) s -= 0.6;
+    const firma = ps.map((p) => p.id).join("+");
+    if (vistos.includes(firma)) s -= 1.2;
+    /* no repetir lo de ayer y anteayer, ni lo ya repartido en el plan de la semana */
+    for (const q of [a, b]) if (q) { if (reciente(q)) s -= 0.5; if (evita && evita.has(q.id)) s -= 1.1; if (q.fav) s += 0.12; }
+    return { a, b, z, c, s: s + Math.random() * 0.3, firma };
+  };
+  for (const z of zap) for (const c of capas) {
+    for (const a of tops) for (const b of aba) combos.push(punt(a, b, z, c));
+    for (const v of vest) combos.push(punt(v, null, z, c));
+  }
+  combos.sort((x, y) => y.s - x.s);
+  const m = combos[0];
+  vistos = [m.firma, ...vistos].slice(0, 4);
+  /* por qué */
+  const ps = [m.a, m.b, m.c, m.z].filter(Boolean), col = ps.filter((p) => !neutro(p.color));
+  let color;
+  if (!col.length) color = "Todo en tonos neutros, fácil de combinar.";
+  else if (col.length === 1) color = `${col[0].nombre} pone el color y el resto acompaña en neutro.`;
+  else {
+    let d = Math.abs(hexToHsl(col[0].color).h - hexToHsl(col[1].color).h); if (d > 180) d = 360 - d;
+    color = d < 40 ? "Colores de la misma familia." : d > 140 ? "Contraste entre colores opuestos." : "Mezcla de colores con algo de riesgo.";
+  }
+  const clima = m.c ? `Con ${T} °C, ${m.c.nombre.toLowerCase()} encima.` : T >= 24 ? `Prendas ligeras para ${T} °C.` : `Para ${T} °C no hace falta chaqueta.`;
+  const falta = cal.length ? "" : " No tienes calzado guardado.";
+  const ex = de("extra");
+  const x = T <= 10 ? ex.find((p) => p.tipo === "bufanda") : T >= 24 && S.ocasion !== "trabajo" ? ex.find((p) => p.tipo === "gorra") : null;
+  const mas = x ? ` Y ${x.nombre.charAt(0).toLowerCase() + x.nombre.slice(1)} para rematar.` : "";
+  return { outfit: { arriba: m.a.id, abajo: m.b ? m.b.id : null, abrigo: m.c ? m.c.id : null, calzado: m.z ? m.z.id : null, extra: x ? x.id : null }, nota: `${color} ${clima}${mas}${falta}` };
+}
+
+/* ---------- Vista 3D (three.js) ---------- */
+const T3 = { ok: false, fallo: false, ang: -0.45, pend: 0 };
+function prepara3D() {
+  if (T3.ok) return true;
+  if (T3.fallo || !window.THREE) return false;
+  try {
+    const canvas = $("#lienzo3");
+    const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    r.outputEncoding = THREE.sRGBEncoding;
+    const escena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 10, 3000);
+    escena.add(new THREE.HemisphereLight(0xffffff, 0x3a4a42, 0.85));
+    const sol = new THREE.DirectionalLight(0xffffff, 0.7); sol.position.set(90, 230, 180); escena.add(sol);
+    const rel = new THREE.DirectionalLight(0xffffff, 0.25); rel.position.set(-120, 120, -140); escena.add(rel);
+    const sombra = new THREE.Mesh(new THREE.CircleGeometry(27, 48), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22 }));
+    sombra.rotation.x = -Math.PI / 2; sombra.position.y = 0.05; escena.add(sombra);
+    const grupo = new THREE.Group(); escena.add(grupo);
+    Object.assign(T3, { ok: true, r, escena, cam, grupo, canvas });
+    let px = null;
+    canvas.addEventListener("pointerdown", (e) => { px = e.clientX; try { canvas.setPointerCapture(e.pointerId); } catch {} });
+    canvas.addEventListener("pointermove", (e) => { if (px === null) return; T3.ang += (e.clientX - px) * 0.012; px = e.clientX; dibuja3D(); });
+    const suelta = () => { px = null; };
+    canvas.addEventListener("pointerup", suelta); canvas.addEventListener("pointercancel", suelta);
+    canvas.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault(); T3.ang += e.key === "ArrowLeft" ? -0.25 : 0.25; dibuja3D();
+    });
+    if (window.ResizeObserver) new ResizeObserver(() => { ajusta3D(); dibuja3D(); }).observe($("#fig3"));
+  } catch { T3.ok = false; T3.fallo = true; }
+  return T3.ok;
+}
+function ajusta3D() {
+  const c = $("#fig3"), w = c.clientWidth, h = c.clientHeight;
+  if (!T3.ok || !w || !h) return;
+  T3.r.setSize(w, h, false);
+  T3.cam.aspect = w / h;
+  T3.cam.position.set(0, 112, Math.max(455, 205 / (w / h)));
+  T3.cam.lookAt(0, 101, 0);
+  T3.cam.updateProjectionMatrix();
+}
+function dibuja3D() {
+  if (!T3.ok || T3.pend) return;
+  T3.pend = requestAnimationFrame(() => { T3.pend = 0; T3.grupo.rotation.y = T3.ang; T3.r.render(T3.escena, T3.cam); });
+}
+function textura3(p) {
+  const c = document.createElement("canvas"); c.width = c.height = 64;
+  const g = c.getContext("2d"), c2 = lum(p.color) > 0.6 ? mix(p.color, "#1b2a3a", 0.55) : mix(p.color, "#ffffff", 0.6);
+  g.fillStyle = p.color; g.fillRect(0, 0, 64, 64);
+  g.fillStyle = c2;
+  if (p.patron === "rayas") g.fillRect(0, 0, 64, 22);
+  else { g.globalAlpha = 0.85; g.fillRect(0, 0, 64, 14); g.fillRect(0, 0, 14, 64); }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+function construye3D(o) {
+  const G = T3.grupo;
+  while (G.children.length) {
+    const m = G.children[0]; G.remove(m);
+    m.geometry.dispose();
+    for (const x of Array.isArray(m.material) ? m.material : [m.material]) { if (x.map) x.map.dispose(); x.dispose(); }
+  }
+  for (const p of figura3(S.medidas, o)) {
+    if (p.clase === "logo") {
+      const l = p.logo, redondo = l.forma === "circulo" || l.forma === "escudo";
+      const gl = redondo ? new THREE.CircleGeometry(p.r, 32) : new THREE.PlaneGeometry(p.r * 2, p.r * (l.img ? 2 : 1.3));
+      const ml = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, side: THREE.DoubleSide });
+      if (l.img) { const tx = new THREE.TextureLoader().load(l.img, () => dibuja3D()); tx.encoding = THREE.sRGBEncoding; ml.map = tx; }
+      else ml.color = new THREE.Color(l.color).convertSRGBToLinear();
+      const me = new THREE.Mesh(gl, ml);
+      me.position.set(p.x, p.y, p.z);
+      G.add(me);
+      continue;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(p.pos, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(p.uv, 2));
+    g.setIndex(p.idx);
+    g.computeVertexNormals();
+    /* cose la costura de cada anillo para que no se note en el sombreado */
+    const n = g.attributes.normal;
+    for (let i = 0; i < (p.abierta ? 0 : p.anillos); i++) {
+      const a = i * (SEG + 1), b = a + SEG;
+      const x = n.getX(a) + n.getX(b), y = n.getY(a) + n.getY(b), z = n.getZ(a) + n.getZ(b), l = Math.hypot(x, y, z) || 1;
+      n.setXYZ(a, x / l, y / l, z / l); n.setXYZ(b, x / l, y / l, z / l);
+    }
+    const cuerpoM = p.clase === "cuerpo", conDibujo = !cuerpoM && !p.tex && (p.patron === "rayas" || p.patron === "cuadros");
+    const mat = new THREE.MeshStandardMaterial({ roughness: cuerpoM ? 0.5 : 0.88, metalness: 0, side: THREE.DoubleSide });
+    if (p.plano && p.caras) {
+      /* la foto se proyecta de frente sobre la malla; cada cara (delante o detrás, mitad izquierda o derecha) lleva la suya */
+      const uv = g.attributes.uv, ps = g.attributes.position, pl = p.plano, grupos = p.caras.map(() => []), resto = [];
+      /* a lo ancho la foto envuelve la prenda siguiendo su curva (no se estira en los costados); a lo alto va recta */
+      const tu = p.tramoU || [0, 1];
+      for (let i = 0; i < ps.count; i++) uv.setXY(i, p.ua ? lerp(tu[0], tu[1], p.ua[i]) : clamp((ps.getX(i) - pl.x0) / (pl.x1 - pl.x0), 0, 1), clamp((ps.getY(i) - pl.y0) / (pl.y1 - pl.y0), 0, 1));
+      for (let i = 0; i < p.idx.length; i += 3) {
+        const a = p.idx[i], b = p.idx[i + 1], c = p.idx[i + 2];
+        const lz = (p.fa ? p.fa[a] + p.fa[b] + p.fa[c] >= 1.5 : ps.getZ(a) + ps.getZ(b) + ps.getZ(c) >= 0) ? "f" : "b", lx = ps.getX(a) + ps.getX(b) + ps.getX(c) >= 0 ? "+" : "-";
+        const k = p.caras.findIndex((q) => q.src && q.lado === lz && (!q.mitad || q.mitad === lx));
+        (k < 0 ? resto : grupos[k]).push(a, b, c);
+      }
+      const liso = () => { const mm = new THREE.MeshStandardMaterial({ roughness: 0.88, metalness: 0, side: THREE.DoubleSide }); mm.color = new THREE.Color(p.color).convertSRGBToLinear(); return mm; };
+      const mats = [], orden = [];
+      g.clearGroups();
+      grupos.concat([resto]).forEach((tri, k) => {
+        if (!tri.length) return;
+        g.addGroup(orden.length, tri.length, mats.length);
+        for (const v of tri) orden.push(v);
+        const q = p.caras[k];
+        if (!q) { mats.push(liso()); return; }
+        const mm = new THREE.MeshStandardMaterial({ roughness: 0.88, metalness: 0, side: THREE.DoubleSide });
+        const tx = new THREE.TextureLoader().load(q.src, () => dibuja3D());
+        tx.encoding = THREE.sRGBEncoding; tx.repeat.x = q.a; tx.offset.x = q.b;
+        mm.map = tx; mats.push(mm);
+      });
+      g.setIndex(orden);
+      G.add(new THREE.Mesh(g, mats));
+      mat.dispose();
+      continue;
+    } else if (conDibujo) mat.map = textura3(p);
+    else mat.color = new THREE.Color(cuerpoM ? "#eae6d8" : p.color).convertSRGBToLinear();
+    G.add(new THREE.Mesh(g, mat));
+  }
+  ajusta3D(); dibuja3D();
+}
+function pintaModo() {
+  const hay = !!window.THREE && !T3.fallo;
+  $("#modo").hidden = !hay;
+  document.querySelectorAll("#modo button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.modo === S.modo)));
+}
+
+/* ---------- Dibujo del probador ---------- */
+const B0 = cuerpo(MEDIDAS_DEF);
+function mini(p) {
+  const [x, y, w, h] = cajaMini(B0, p);
+  return `<svg class="mini" viewBox="${f(x)} ${f(y)} ${f(w)} ${f(h)}" aria-hidden="true"><g class="fantasma">${svgCuerpo(B0)}</g>${svgPrenda(B0, p)}</svg>`;
+}
+function pintaFig() {
+  const m = S.medidas, B = cuerpo(m), FY = 204, dy = FY - m.altura;
+  const medir = S.vista === "medidas";
+  const o = medir ? {} : outfitObj();
+  const tres = S.modo === "3d" && prepara3D();
+  if (S.modo === "3d" && !tres) S.modo = "2d";
+  $("#fig").hidden = tres; $("#fig3").hidden = !tres;
+  pintaModo();
+  const nt = $("#nota");
+  nt.hidden = medir || !S.nota; nt.textContent = S.nota;
+  const gi = $("#gira");
+  gi.hidden = tres || medir; gi.textContent = S.espalda ? "Ver frente" : "Ver espalda"; gi.setAttribute("aria-pressed", String(S.espalda));
+  if (tres) { construye3D(o); return; }
+  let cinta = "";
+  for (let c = 0; c <= 200; c += 5) {
+    const y = FY - c, l = c % 10 === 0;
+    cinta += `<line x1="${l ? -55 : -53.7}" x2="-52" y1="${y}" y2="${y}" stroke="#2B2203" stroke-width="${l ? 0.4 : 0.28}"/>`;
+    if (c % 20 === 0 && c > 0) cinta += `<text x="-63.3" y="${y + 1.25}" font-size="3.5" font-weight="700" fill="#2B2203">${c}</text>`;
+  }
+  const guias = !medir ? "" : `<g stroke="#E5553B" stroke-width=".45" stroke-dasharray="1.6 1.2" fill="none" stroke-linecap="round">
+    <line x1="${f(-m.hombros / 2)}" x2="${f(m.hombros / 2)}" y1="${f(B.ySh - 4.5)}" y2="${f(B.ySh - 4.5)}"/>
+    <line x1="${f(m.hombros / 2)}" x2="31" y1="${f(B.ySh - 4.5)}" y2="${f(B.ySh - 4.5)}" opacity=".5"/>
+    <line x1="${f(-medio(B, B.yBust) - 4)}" x2="31" y1="${f(B.yBust)}" y2="${f(B.yBust)}"/>
+    <line x1="${f(-medio(B, B.yWaist) - 4)}" x2="31" y1="${f(B.yWaist)}" y2="${f(B.yWaist)}"/>
+    <line x1="${f(-medio(B, B.yHip) - 4)}" x2="31" y1="${f(B.yHip)}" y2="${f(B.yHip)}"/>
+    <line x1="0" x2="29" y1="${f(B.yCrotch)}" y2="${f(B.yCrotch)}" opacity=".5"/>
+    <line x1="29" x2="29" y1="${f(B.yCrotch)}" y2="${f(m.altura)}" stroke-dasharray="none"/>
+  </g>
+  <g stroke="#E5553B" stroke-width=".45" stroke-linecap="round">
+    <path d="M${f(-m.hombros / 2)} ${f(B.ySh - 6)}v3M${f(m.hombros / 2)} ${f(B.ySh - 6)}v3M27.5 ${f(B.yCrotch)}h3M27.5 ${f(m.altura)}h3"/>
+  </g>
+  <g fill="#F1EEE3" font-size="4.3" font-weight="600">
+    <text x="33" y="${f(B.ySh - 3)}">Hombros ${m.hombros}</text>
+    <text x="33" y="${f(B.yBust + 1.5)}">Pecho ${m.pecho}</text>
+    <text x="33" y="${f(B.yWaist + 1.5)}">Cintura ${m.cintura}</text>
+    <text x="33" y="${f(B.yHip + 1.5)}">Cadera ${m.cadera}</text>
+    <text x="33" y="${f(lerp(B.yCrotch, m.altura, 0.5))}">Pierna ${m.pierna}</text>
+  </g>`;
+  const desc = medir ? `Maniquí de ${m.altura} cm con las líneas de medida` : "Maniquí con " + (HUECOS.map((h) => o[h] && o[h].nombre).filter(Boolean).join(", ") || "nada puesto");
+  $("#fig").innerHTML = `<svg viewBox="-66 -6 124 218" role="img" aria-label="${esc(desc)}" preserveAspectRatio="xMidYMid meet" font-family="Bricolage Grotesque, Avenir Next, Segoe UI, sans-serif">
+  <defs><pattern id="mat" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="translate(4 4)"><path d="M10 0H0V10" fill="none" stroke="#fff" stroke-opacity=".075" stroke-width=".3"/></pattern></defs>
+  <rect x="-200" y="-200" width="600" height="600" fill="url(#mat)"/>
+  <line x1="-50" x2="56" y1="${FY}" y2="${FY}" stroke="#F1EEE3" stroke-opacity=".4" stroke-width=".4"/>
+  <ellipse cx="0" cy="${FY + 0.9}" rx="${f(B.hipW * 0.62)}" ry="1.7" fill="#000" opacity=".2"/>
+  <rect x="-64" y="${FY - 203}" width="12" height="203" fill="#F2C12E"/>
+  ${cinta}
+  <line x1="-52" x2="${f(-B.headW / 2 - 2)}" y1="${f(dy)}" y2="${f(dy)}" stroke="#F1EEE3" stroke-width=".4" stroke-dasharray="1.4 1.2"/>
+  <text x="-49.5" y="${f(dy - 2)}" font-size="5.4" font-weight="700" fill="#F1EEE3">${m.altura} cm</text>
+  <g transform="translate(0 ${f(dy)})">${S.espalda && !medir ? "" : svgAtras(B, o)}${svgCuerpo(B)}${svgOutfit(B, o, S.espalda && !medir)}${guias}</g>
+</svg>`;
+}
+
+/* ---------- Interfaz ---------- */
+function pintaHuecos() {
+  const o = outfitObj(), tapado = o.arriba && o.arriba.tipo === "vestido";
+  $("#huecos").innerHTML = HUECOS.map((h) => {
+    const p = h === "abajo" && tapado ? null : o[h];
+    return `<button class="hueco" data-hueco="${h}">${p ? mini(p) : '<span class="vacio"></span>'}<span><small>${HUECO_N[h]}${IDEAS[h] && p ? " · idea" : ""}</small><b>${p ? esc(p.nombre) : h === "abajo" && tapado ? "Va con el vestido" : "Nada"}</b></span></button>`;
+  }).join("");
+  $("#vacio-probador").hidden = S.prendas.length > 0;
+  pintaGuardados();
+}
+const firma = (o) => HUECOS.map((h) => o[h] || "").join("+");
+function figMini(g) {
+  const B = cuerpo(S.medidas), o = {};
+  for (const h of HUECOS) o[h] = prenda(g[h]);
+  return `<svg class="mini" viewBox="-34 -5 68 ${f(B.H + 10)}" aria-hidden="true">${svgAtras(B, o)}${svgCuerpo(B)}${svgOutfit(B, o)}</svg>`;
+}
+function pintaGuardados() {
+  pintaDiario();
+  const b = $("#guardar-outfit"), hay = HUECOS.some((h) => S.outfit[h]);
+  const ya = hay && S.guardados.some((g) => firma(g) === firma(S.outfit));
+  b.disabled = !hay || ya;
+  b.textContent = ya ? "Outfit guardado" : "Guardar este outfit";
+  $("#guardados-b").hidden = !S.guardados.length;
+  $("#guardados").innerHTML = S.guardados.slice().reverse().map((g) => `<li class="carta">
+    <button class="carta-img fig" data-poner-g="${g.id}" aria-label="Ponerme ${esc(g.nombre)}" aria-pressed="${firma(g) === firma(S.outfit)}">${figMini(g)}</button>
+    <span class="carta-n">${esc(g.nombre)}</span>
+    <button class="probar" data-quitar-g="${g.id}">Quitar</button>
+  </li>`).join("");
+}
+function pintaControles() {
+  $("#ocasion").innerHTML = Object.entries(OCASIONES).map(([k, n]) => `<button data-oc="${k}" aria-pressed="${S.ocasion === k}">${n}</button>`).join("");
+  $("#temp").value = S.temp;
+  $("#temp-v").textContent = S.temp + " °C";
+}
+const F = { q: "", estado: "todas", orden: "recientes" };
+const sinTildes = (t) => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+function nombreColor(hex) {
+  const { h, s, l } = hexToHsl(hex);
+  if (l < 0.16) return "negro";
+  if (s < 0.14) return l > 0.82 ? "blanco" : "gris";
+  if (h >= 20 && h < 55 && s < 0.5 && l > 0.6) return "beige";
+  if (h < 15 || h >= 345) return "rojo";
+  if (h < 40) return l < 0.45 ? "marron" : "naranja";
+  if (h < 65) return "amarillo";
+  if (h < 185) return "verde";
+  if (h < 255) return "azul";
+  if (h < 290) return "morado";
+  return "rosa";
+}
+const textoDe = (p) => sinTildes([p.nombre, TIPOS[p.tipo].n, p.tejido ? TEJIDOS[p.tejido] : "", p.estilo, p.corte, nombreColor(p.colorTela || p.color), p.fav ? "favorita" : "", p.lavando ? "lavadora lavando" : "", p.guardada ? "guardada" : ""].join(" "));
+function filtradas() {
+  const pal = sinTildes(F.q).split(/\s+/).filter(Boolean);
+  const l = S.prendas.filter((p) => {
+    if (F.estado === "fav" && !p.fav) return false;
+    if (F.estado === "lavando" && !p.lavando) return false;
+    if (F.estado === "guardada" && !p.guardada) return false;
+    if (F.estado === "revisar" && !p.revisar) return false;
+    if (!pal.length) return true;
+    const t = textoDe(p);
+    return pal.every((w) => t.includes(w));
+  });
+  const ord = { recientes: (a, b) => b.creado - a.creado, nombre: (a, b) => a.nombre.localeCompare(b.nombre, "es"), color: (a, b) => hexToHsl(a.colorTela || a.color).h - hexToHsl(b.colorTela || b.color).h, menos: (a, b) => usos(a.id) - usos(b.id) }[F.orden];
+  return l.sort(ord);
+}
+function pintaArmario() {
+  const puesto = new Set(Object.values(S.outfit).filter(Boolean));
+  let h = "";
+  $("#filtros").hidden = !S.prendas.length;
+  const hayRevisar = S.prendas.some((p) => p.revisar);
+  $("#f-estado").innerHTML = [["todas", "Todas"], ["fav", "Favoritas"], ["lavando", "En la lavadora"], ["guardada", "Guardadas"]].concat(hayRevisar ? [["revisar", "Por revisar"]] : [])
+    .map(([k, n]) => `<button data-fe="${k}" aria-pressed="${F.estado === k}">${n}</button>`).join("");
+  if (!S.prendas.length) {
+    h = `<div class="bloque"><p class="sub">Aquí aparecerán tus prendas. Añade la primera con una foto, o carga unas de ejemplo para probar.</p><div class="acciones"><button class="btn" data-accion="ejemplos">Cargar prendas de ejemplo</button></div></div>`;
+  } else {
+    const lista = filtradas();
+    if (!lista.length) h = `<p class="sub">Ninguna prenda coincide. Prueba con otra palabra (un color, un tejido, un tipo) o quita el filtro.</p>`;
+    else if (lista.length < S.prendas.length) h = `<p class="sub">${lista.length} de ${S.prendas.length} prendas</p>`;
+    for (const hu of HUECOS) {
+      const l = lista.filter((p) => TIPOS[p.tipo].hueco === hu);
+      if (!l.length) continue;
+      h += `<div class="bloque" style="margin-bottom:18px"><h3>${HUECO_N[hu]} <span class="sub">(${l.length})</span></h3><ul class="rejilla">` + l.map((p) => `<li class="carta${disponible(p) ? "" : " fuera"}">
+        <button class="carta-img" data-editar="${p.id}" aria-label="Editar ${esc(p.nombre)}">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : ""}${mini(p)}${p.revisar ? '<span class="aviso">Revisar</span>' : ""}${p.fav ? '<span class="estrella" aria-label="Favorita">★</span>' : ""}</button>
+        <span class="carta-n">${esc(p.nombre)}<small>${esc([p.tejido ? TEJIDOS[p.tejido] : "", p.lavando ? "En la lavadora" : "", p.guardada ? "Guardada" : ""].filter(Boolean).join(" · "))}</small></span>
+        <button class="probar" data-probar="${p.id}" aria-pressed="${puesto.has(p.id)}">${puesto.has(p.id) ? "Puesta" : "Probar"}</button>
+      </li>`).join("") + "</ul></div>";
+    }
+  }
+  $("#armario").innerHTML = h;
+  const faltan = S.prendas.length ? ejemplosQueFaltan().length : 0;
+  $("#pie-armario").innerHTML = (faltan ? `<button class="btn" data-accion="ejemplos">Añadir ${faltan === 1 ? "la prenda de ejemplo que falta" : "las " + faltan + " prendas de ejemplo que faltan"}</button>` : "")
+    + (S.prendas.length ? `<button class="btn peligro" data-accion="vaciar">Vaciar el armario</button>` : "");
+  pintaDonde();
+}
+function pintaDonde() {
+  const el = $("#donde"); if (!el) return;
+  let t = S.nube ? "Tu armario se guarda en tu cuenta de Claude y solo lo ves tú." : "Tu armario se guarda en este navegador.";
+  const mb = (S.usado || 0) / 1e6;
+  if (S.lleno) t += S.nube ? " En este navegador ya no cabe más, pero sigue guardándose en tu cuenta." : " Ya no queda espacio en este navegador y lo nuevo no se está guardando: guarda una copia y borra prendas que no uses.";
+  else if (mb > 2.5) t += ` Llevas usados ${mb.toFixed(1).replace(".", ",")} de unos 5 MB${mb > 4 ? ": queda poco, guarda una copia" : ""}.`;
+  el.textContent = t;
+  el.classList.toggle("alerta", !!S.lleno && !S.nube);
+}
+const MEDIDA_N = { altura: "Altura", hombros: "Ancho de hombros", pecho: "Contorno de pecho", cintura: "Contorno de cintura", cadera: "Contorno de cadera", pierna: "Largo de pierna por dentro" };
+function pintaMedidas() {
+  $("#medidas").innerHTML = Object.keys(MEDIDA_N).map((k) => {
+    const [a, b] = MEDIDAS_LIM[k];
+    return `<div class="medida"><div class="fila"><label for="m-${k}">${MEDIDA_N[k]}</label><span class="num" id="mv-${k}">${S.medidas[k]} cm</span></div>
+    <div class="ctl"><button class="paso" data-paso="-1" data-m="${k}" aria-label="Quitar un centímetro a ${MEDIDA_N[k].toLowerCase()}">−</button><input type="range" id="m-${k}" data-m="${k}" min="${a}" max="${b}" step="1" value="${S.medidas[k]}"><button class="paso" data-paso="1" data-m="${k}" aria-label="Añadir un centímetro a ${MEDIDA_N[k].toLowerCase()}">+</button></div></div>`;
+  }).join("");
+}
+function pintaVista() {
+  document.body.dataset.vista = S.vista;
+  for (const v of ["probador", "armario", "medidas"]) $("#v-" + v).hidden = v !== S.vista;
+  document.querySelectorAll(".tabs a").forEach((a) => {
+    if (a.getAttribute("href") === "#" + S.vista) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  pintaFig();
+}
+function pintaTodo() { pintaVista(); pintaHuecos(); pintaControles(); pintaArmario(); pintaMedidas(); }
+function ruta() {
+  const h = location.hash.replace("#", "");
+  S.vista = ["probador", "armario", "medidas"].includes(h) ? h : "probador";
+  pintaVista();
+  window.scrollTo(0, 0);
+}
+
+function pon(p, quitarSiPuesta) {
+  const h = TIPOS[p.tipo].hueco;
+  delete IDEAS[h];
+  if (quitarSiPuesta && S.outfit[h] === p.id) S.outfit[h] = null;
+  else S.outfit[h] = p.id;
+  S.nota = "";
+  guardaPerfil(); pintaFig(); pintaHuecos(); pintaArmario();
+}
+
+/* ----- elegir prenda para un hueco ----- */
+const dlgE = $("#dlg-elegir");
+/* Cosas que suelen combinar, por zona: [nombre, tipo, color, dibujo, corte, abriga, estilo]. */
+const CATALOGO = [
+  ["Camiseta blanca", "camiseta", "#f0eee6", "liso", "regular", 1, "informal"], ["Camiseta negra", "camiseta", "#1f2023", "liso", "regular", 1, "informal"],
+  ["Camiseta gris", "camiseta", "#9a9da3", "liso", "regular", 1, "informal"], ["Camiseta de rayas", "camiseta", "#f0eee6", "rayas", "regular", 1, "informal"],
+  ["Camisa blanca", "camisa", "#f4f3ee", "liso", "regular", 2, "arreglado"], ["Camisa azul claro", "camisa", "#a9c2e0", "liso", "regular", 2, "arreglado"],
+  ["Camisa vaquera", "camisa", "#5b7fa6", "liso", "regular", 2, "informal"], ["Polo azul marino", "polo", "#232f48", "liso", "regular", 1, "arreglado"],
+  ["Jersey gris", "jersey", "#8f949b", "liso", "regular", 3, "arreglado"], ["Jersey beige", "jersey", "#cdbb9a", "liso", "regular", 3, "arreglado"],
+  ["Jersey verde botella", "jersey", "#1f5a45", "liso", "regular", 3, "arreglado"], ["Sudadera negra", "sudadera", "#1f2023", "liso", "holgado", 2, "deportivo"],
+  ["Sudadera gris", "sudadera", "#9a9da3", "liso", "holgado", 2, "deportivo"],
+  ["Vaqueros azules", "pantalon", "#33507a", "liso", "regular", 2, "informal"], ["Vaqueros negros", "pantalon", "#232428", "liso", "regular", 2, "informal"],
+  ["Chinos beige", "pantalon", "#c2ab85", "liso", "regular", 2, "arreglado"], ["Chinos azul marino", "pantalon", "#232f48", "liso", "regular", 2, "arreglado"],
+  ["Pantalón gris", "pantalon", "#7b7f86", "liso", "regular", 2, "arreglado"], ["Cargo verde oliva", "pantalon", "#5a6146", "liso", "holgado", 2, "informal"],
+  ["Pantalón de chándal gris", "pantalon", "#8f949b", "liso", "holgado", 2, "deportivo"], ["Pantalón corto beige", "corto", "#c2ab85", "liso", "regular", 1, "informal"],
+  ["Pantalón corto azul marino", "corto", "#232f48", "liso", "regular", 1, "informal"], ["Pantalón corto negro", "corto", "#232428", "liso", "regular", 1, "deportivo"],
+  ["Chaqueta vaquera", "chaqueta", "#5b7fa6", "liso", "regular", 2, "informal"], ["Chaqueta negra", "chaqueta", "#1f2023", "liso", "regular", 2, "informal"],
+  ["Chaqueta azul marino", "chaqueta", "#232f48", "liso", "regular", 2, "arreglado"], ["Cazadora verde oliva", "chaqueta", "#5a6146", "liso", "regular", 2, "informal"],
+  ["Abrigo gris", "abrigo", "#6f737a", "liso", "regular", 3, "formal"], ["Abrigo camel", "abrigo", "#b08a5f", "liso", "regular", 3, "formal"],
+  ["Chaleco acolchado negro", "chaleco", "#1f2023", "liso", "regular", 2, "informal"],
+  ["Zapatillas blancas", "zapatillas", "#ecebe6", "liso", "regular", 2, "informal"], ["Zapatillas negras", "zapatillas", "#1f2023", "liso", "regular", 2, "informal"],
+  ["Zapatos marrones", "zapatos", "#5b3a25", "liso", "regular", 2, "arreglado"], ["Botas marrones", "botas", "#6b4a2d", "liso", "regular", 3, "informal"],
+  ["Botas negras", "botas", "#26221f", "liso", "regular", 3, "informal"], ["Sandalias negras", "sandalias", "#232428", "liso", "regular", 1, "informal"],
+  ["Gorra negra", "gorra", "#1f2023", "liso", "regular", 1, "informal"], ["Gorra beige", "gorra", "#cdbb9a", "liso", "regular", 1, "informal"],
+  ["Bufanda gris", "bufanda", "#8f949b", "liso", "regular", 3, "informal"], ["Bufanda granate", "bufanda", "#7d2a35", "liso", "regular", 3, "informal"],
+].map(([nombre, tipo, color, patron, corte, abrigo, estilo], i) => limpiaPrenda({ id: "idea" + i, nombre, tipo, color, patron, corte, abrigo, estilo }));
+
+/* Cuánto pega una prenda con lo que llevas puesto en las otras zonas (y con la ocasión y la temperatura). */
+function pegaCon(c, h) {
+  const o = outfitObj(), otras = HUECOS.filter((k) => k !== h && o[k]).map((k) => o[k]);
+  let s = PESO_ESTILO[S.ocasion][c.estilo] * 0.6 + climaTejido(c, S.temp, S.ocasion);
+  const obj = objetivo(S.temp)[h];
+  if (obj) s -= Math.abs(c.abrigo - obj) * 0.3;
+  if (S.temp < 17 && (c.tipo === "corto" || c.tipo === "sandalias")) s -= (17 - S.temp) * 0.06;
+  if (S.temp > 24 && (c.tipo === "botas" || c.tipo === "bufanda")) s -= 0.6;
+  if (otras.length) {
+    const pesos = { arriba: 1, abajo: 1, abrigo: 0.7, calzado: 0.45, extra: 0.3 };
+    let t = 0, w = 0;
+    for (const q of otras) { const k = pesos[TIPOS[q.tipo].hueco]; t += armonia(c, q) * k; w += k; }
+    s += (t / w) * 1.6;
+    const media = otras.reduce((a, q) => a + ESTILOS.indexOf(q.estilo), 0) / otras.length;
+    s -= Math.abs(ESTILOS.indexOf(c.estilo) - media) * 0.35;
+    if (c.patron !== "liso" && otras.some((q) => q.patron !== "liso")) s -= 0.5;
+  }
+  return s;
+}
+/* Una frase corta de por qué pega, mirando la prenda principal que llevas. */
+function motivo(c, h) {
+  const o = outfitObj(), ref = (h === "arriba" ? o.abajo : o.arriba) || HUECOS.filter((k) => k !== h).map((k) => o[k]).find(Boolean);
+  if (!ref) return `Encaja con ${OCASIONES[S.ocasion].toLowerCase()} a ${S.temp} °C`;
+  const n = ref.nombre.charAt(0).toLowerCase() + ref.nombre.slice(1);
+  if (neutro(c.color)) return `Tono neutro: acompaña a ${n}`;
+  if (neutro(ref.color)) return `Pone el color sobre ${n}`;
+  let d = Math.abs(hexToHsl(c.color).h - hexToHsl(ref.color).h); if (d > 180) d = 360 - d;
+  return d < 28 ? `Misma familia de color que ${n}` : d > 150 ? `Contrasta con ${n}` : `Combina con ${n}`;
+}
+/* ¿ya tienes algo así? mismo tipo y color parecido */
+function yaTienes(c, l) {
+  const A = hexToRgb(c.color);
+  return l.some((p) => { if (p.tipo !== c.tipo) return false; const Bc = hexToRgb(p.color); return Math.hypot(A[0] - Bc[0], A[1] - Bc[1], A[2] - Bc[2]) < 55; });
+}
+const tienda = (c) => "https://www.google.com/search?tbm=shop&q=" + encodeURIComponent(c.nombre.toLowerCase());
+let ideasVistas = [];
+function abreElegir(h) {
+  const l = S.prendas.filter((p) => TIPOS[p.tipo].hueco === h);
+  const fila = (p, extra) => `<li><button data-el="${p.id}" data-h="${h}" aria-pressed="${!IDEAS[h] && S.outfit[h] === p.id}">${mini(p)}<span>${esc(p.nombre)}${extra ? `<small>${esc(extra)}</small>` : ""}</span></button></li>`;
+  /* 1. de tu armario, lo que mejor va con lo que llevas; 2. el resto; 3. ideas que no tienes */
+  const orden = l.filter(disponible).map((p) => ({ p, s: pegaCon(p, h) })).sort((a, b) => b.s - a.s);
+  const nRec = orden.length >= 3 ? Math.min(3, Math.ceil(orden.length / 2)) : 0;
+  const rec = orden.slice(0, nRec).map((x) => x.p), resto = l.filter((p) => !rec.includes(p));
+  ideasVistas = CATALOGO.filter((c) => TIPOS[c.tipo].hueco === h && !yaTienes(c, l)).map((c) => ({ c, s: pegaCon(c, h) })).sort((a, b) => b.s - a.s).slice(0, 3).map((x) => x.c);
+  let html = l.length ? `<li><button data-el="" data-h="${h}" aria-pressed="${!IDEAS[h] && !S.outfit[h]}"><span class="vacio"></span>Nada</button></li>` : `<li class="sub">Todavía no tienes prendas para esta zona. Añádelas en Armario.</li>`;
+  if (rec.length) html += `<li class="titulo"><h3>Recomendado de tu armario</h3></li>` + rec.map((p) => fila(p, motivo(p, h))).join("");
+  if (resto.length) html += (rec.length ? `<li class="titulo"><h3>El resto de tu armario</h3></li>` : "") + resto.map((p) => fila(p, [p.tejido ? TEJIDOS[p.tejido] : "", p.lavando ? "En la lavadora" : "", p.guardada ? "Guardada" : ""].filter(Boolean).join(" · "))).join("");
+  if (ideasVistas.length) html += `<li class="titulo"><h3>También combinaría</h3><p class="sub">No están en tu armario. Toca una para verla puesta.</p></li>`
+    + ideasVistas.map((c, i) => `<li class="idea"><button data-idea="${i}" data-h="${h}" aria-pressed="${!!IDEAS[h] && IDEAS[h].id === c.id}">${mini(c)}<span>${esc(c.nombre)}<small>${esc(motivo(c, h))}</small></span></button><a class="comprar" href="${tienda(c)}" target="_blank" rel="noopener noreferrer">Buscar en tiendas</a></li>`).join("");
+  $("#de-titulo").textContent = HUECO_N[h];
+  $("#de-lista").innerHTML = html;
+  dlgE.showModal();
+}
+$("#de-lista").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-h]"); if (!b) return;
+  const h = b.dataset.h;
+  if (b.dataset.idea !== undefined) {
+    const c = ideasVistas[Number(b.dataset.idea)]; if (!c) return;
+    IDEAS[h] = c;
+    S.nota = `Idea: ${c.nombre.toLowerCase()}. No está en tu armario; es para ver cómo quedaría.`;
+  } else { delete IDEAS[h]; S.outfit[h] = b.dataset.el || null; S.nota = ""; guardaPerfil(); }
+  pintaFig(); pintaHuecos(); pintaArmario(); dlgE.close();
+});
+$("#de-cerrar").addEventListener("click", () => dlgE.close());
+/* tocar fuera de la hoja la cierra */
+for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+
+/* ----- guardar el outfit puesto ----- */
+const dlgO = $("#dlg-outfit");
+$("#guardar-outfit").addEventListener("click", () => {
+  const o = outfitObj(), n = [o.arriba, o.abajo, o.abrigo, o.calzado].filter(Boolean).slice(0, 2).map((p) => p.nombre);
+  $("#do-nombre").value = (n.length > 1 ? n[0] + " y " + n[1].charAt(0).toLowerCase() + n[1].slice(1) : n[0] || "Outfit").slice(0, 50);
+  dlgO.showModal();
+});
+$("#do-cancelar").addEventListener("click", () => dlgO.close());
+$("#do-guardar").addEventListener("click", () => {
+  const g = limpiaGuardado({ ...S.outfit, id: nuevoId(), nombre: $("#do-nombre").value.trim() || "Outfit", creado: Date.now() });
+  if (g) { S.guardados.push(g); guardaGuardado(g); }
+  dlgO.close();
+  pintaGuardados();
+});
+
+/* ----- añadir o editar prenda ----- */
+const dlgP = $("#dlg-prenda");
+let form = null, fichaFoto = 0;
+$("#dp-tejido").innerHTML = `<option value="ninguno">Sin especificar</option>` + Object.entries(TEJIDOS).map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
+$("#dp-tipo").innerHTML = HUECOS.map((h) => `<optgroup label="${HUECO_N[h]}">` + Object.entries(TIPOS).filter(([, t]) => t.hueco === h).map(([k, t]) => `<option value="${k}">${t.n}</option>`).join("") + "</optgroup>").join("");
+function leeForm() {
+  form.nombre = $("#dp-nombre").value.trim(); form.tipo = $("#dp-tipo").value; form.color = $("#dp-color").value;
+  form.fav = $("#dp-fav").checked; form.lavando = $("#dp-lavando").checked; form.guardada = $("#dp-guardada").checked;
+  form.manga = $("#dp-manga").value; form.cuello = $("#dp-cuello").value; form.tejido = $("#dp-tejido").value;
+  form.patron = $("#dp-patron").value; form.corte = $("#dp-corte").value; form.abrigo = Number($("#dp-abrigo").value); form.estilo = $("#dp-estilo").value;
+}
+function escribeForm() {
+  $("#dp-nombre").value = form.nombre || ""; $("#dp-tipo").value = form.tipo; $("#dp-color").value = form.color;
+  const hayDel = !!(form.tex || (form.texP || [])[0] || (form.texP || [])[1]);
+  $("#dp-patron option[value=foto]").disabled = !hayDel;
+  $("#dp-fav").checked = !!form.fav; $("#dp-lavando").checked = !!form.lavando; $("#dp-guardada").checked = !!form.guardada;
+  $("#dp-manga").value = form.manga || ""; $("#dp-cuello").value = form.cuello || ""; $("#dp-tejido").value = form.tejido || "ninguno";
+  $("#dp-patron").value = form.patron === "foto" && !hayDel ? "liso" : form.patron; $("#dp-corte").value = form.corte; $("#dp-abrigo").value = String(form.abrigo); $("#dp-estilo").value = form.estilo;
+  pintaPrevia();
+}
+function pintaPrevia() {
+  $("#dp-previa").innerHTML = mini(limpiaPrenda({ ...form, id: "previa" }));
+  $("#dp-corte-c").hidden = ["calzado", "extra"].includes(TIPOS[form.tipo].hueco);
+  $("#dp-recorte").hidden = !((form._lienzo || form._lienzoB) && piezasDe(form.tipo, form.manga).length);
+  const nu = form.id ? usos(form.id) : 0, uv = form.id ? ultimaVez(form.id) : null;
+  $("#dp-uso").textContent = !form.id ? "" : nu ? `Te la pusiste ${nu === 1 ? "una vez" : nu + " veces"}; la última, ${uv === 0 ? "hoy" : uv === 1 ? "ayer" : "hace " + uv + " días"}.` : "Todavía no la has apuntado ningún día.";
+  $("#dp-forma").hidden = !["arriba", "abrigo"].includes(TIPOS[form.tipo].hueco) || ["tirantes", "chaleco"].includes(form.tipo);
+  $("#dp-fotoB-btn").hidden = !["arriba", "abrigo", "abajo"].includes(TIPOS[form.tipo].hueco);
+  $("#dp-fotoB-btn").textContent = form.texB || (form.texPB || [])[0] || (form.texPB || [])[1] ? "Cambiar la espalda" : "Foto de la espalda";
+  const nl = form.patron === "foto" && (form.tex || (form.texP || [])[0]) ? 0 : (form.logos || []).length;
+  $("#dp-logos-f").hidden = !nl;
+  $("#dp-logos").textContent = nl === 1 ? "Lleva un logo" : `Lleva ${nl} logos`;
+}
+function abrePrenda(p) {
+  fichaFoto++;
+  form = p ? { ...p } : { id: null, nombre: "", tipo: "camiseta", color: "#8a8f98", patron: "liso", corte: "regular", abrigo: 2, estilo: "informal", foto: "", logos: [], tex: "", texB: "", texM: ["", ""], texMB: ["", ""], texP: ["", ""], texPB: ["", ""], manga: "", cuello: "", colorMangas: "" };
+  $("#dp-titulo").textContent = p ? "Editar prenda" : "Añadir prenda";
+  $("#dp-eliminar").hidden = !p; $("#dp-eliminar").textContent = "Eliminar prenda"; $("#dp-eliminar").dataset.ok = "";
+  $("#dp-foto").value = "";
+  $("#dp-foto-btn").textContent = form.foto ? "Cambiar la foto" : "Hacer o elegir foto";
+  $("#dp-estado").textContent = p ? "" : iaFotos ? "Con una foto se rellenan los datos solos." : "La foto es opcional.";
+  escribeForm();
+  dlgP.showModal();
+}
+dlgP.addEventListener("input", (e) => { if (!e.target.id.startsWith("dp-foto") && form) { leeForm(); pintaPrevia(); } });
+$("#dp-cancelar").addEventListener("click", () => dlgP.close());
+$("#dp-sin-logos").addEventListener("click", () => { if (form) { form.logos = []; pintaPrevia(); } });
+dlgP.addEventListener("close", () => { fichaFoto++; form = null; });
+
+const ERR_IA = {
+  not_granted: "Sin permiso para usar Claude aquí: rellena los datos a mano.",
+  rate_limited: "Demasiadas fotos seguidas. Rellena los datos a mano o espera un momento.",
+};
+$("#dp-foto").addEventListener("change", async (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file || !form) return;
+  const ficha = ++fichaFoto, est = $("#dp-estado");
+  est.textContent = "Abriendo la foto…";
+  let r;
+  try { r = await leeFoto(file); }
+  catch { if (ficha === fichaFoto) est.textContent = "No se pudo abrir esa foto. Prueba con otra en JPG o PNG."; return; }
+  if (ficha !== fichaFoto || !form) return;
+  leeForm();
+  form._lienzo = r.lienzo; form._pts = null;
+  form.foto = r.foto; form.color = r.color;
+  form.tex = ""; form.texM = ["", ""]; form.texP = ["", ""]; form.colorTela = ""; form.logos = []; if (form.patron === "foto") form.patron = "liso";
+  $("#dp-foto-btn").textContent = "Cambiar la foto";
+  escribeForm();
+  if (!sample || !iaFotos || !r.blob) { est.textContent = "Foto añadida. Revisa el tipo y el color."; return; }
+  est.textContent = "Mirando la foto… Puede tardar hasta un minuto; no cierres esta ventana.";
+  try {
+    const d = await reconoce(r);
+    if (ficha !== fichaFoto || !form) return;
+    const ok = d ? limpiaPrenda({ ...d, id: "x" }) : null;
+    if (!ok) throw { code: "invalid_json" };
+    leeForm();
+    form._pts = d._pts || null;
+    Object.assign(form, { tipo: ok.tipo, color: ok.color, patron: ok.patron, corte: ok.corte, abrigo: ok.abrigo, estilo: ok.estilo, tejido: ok.tejido || "ninguno", logos: ok.logos, tex: ok.tex, texM: ok.texM, texP: ok.texP, colorTela: ok.colorTela, manga: ok.manga, cuello: ok.cuello, colorMangas: ok.colorMangas });
+    if (!form.nombre) form.nombre = ok.nombre;
+    escribeForm();
+    est.textContent = "Datos rellenados a partir de la foto" + (ok.patron === "foto" ? ", con el diseño de la foto" : ok.logos.length ? ` (${ok.logos.length === 1 ? "un logo" : ok.logos.length + " logos"})` : "") + ". Revísalos antes de guardar.";
+  } catch (err) {
+    if (ficha !== fichaFoto) return;
+    if (err && err.code === "not_granted") iaFotos = false;
+    est.textContent = (err && ERR_IA[err.code]) || "No se pudo reconocer la prenda. Rellena los datos a mano o marca el recorte tú con «Ajustar el recorte».";
+    pintaPrevia();
+  }
+});
+/* segunda foto: la espalda de la prenda */
+$("#dp-fotoB").addEventListener("change", async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file || !form) return;
+  const f0 = form, est = $("#dp-estado"), sigue = () => form === f0;
+  est.textContent = "Abriendo la foto de la espalda…";
+  let r;
+  try { r = await leeFoto(file); }
+  catch { if (sigue()) est.textContent = "No se pudo abrir esa foto. Prueba con otra en JPG o PNG."; return; }
+  if (!sigue()) return;
+  form._lienzoB = r.lienzo; form._ptsB = null;
+  if (!sample || !iaFotos || !r.blob) { est.textContent = "Claude no está disponible ahora: marca tú la espalda con «Ajustar el recorte»."; pintaPrevia(); return; }
+  est.textContent = "Mirando la espalda… Puede tardar hasta un minuto.";
+  try {
+    leeForm();
+    const t = await reconoceEspalda(r, form.tipo, form.manga);
+    if (!sigue()) return;
+    if (!t) throw { code: "invalid_json" };
+    leeForm(); Object.assign(form, t); escribeForm();
+    est.textContent = "Espalda añadida. Guarda y gira el maniquí para verla.";
+  } catch (err) {
+    if (!sigue()) return;
+    if (err && err.code === "not_granted") iaFotos = false;
+    est.textContent = (err && ERR_IA[err.code]) || "No se pudo recortar la espalda. Márcala tú con «Ajustar el recorte» o prueba con otra foto.";
+    pintaPrevia();
+  }
+});
+$("#dp-guardar").addEventListener("click", () => {
+  leeForm();
+  const nueva = !form.id;
+  const p = limpiaPrenda({ ...form, id: form.id || nuevoId(), nombre: form.nombre || TIPOS[form.tipo].n, creado: form.creado || Date.now(), revisar: false });
+  if (nueva) S.prendas.push(p); else S.prendas = S.prendas.map((x) => (x.id === p.id ? p : x));
+  /* si cambió de zona, deja de estar puesta donde ya no toca */
+  for (const h of HUECOS) if (S.outfit[h] === p.id && TIPOS[p.tipo].hueco !== h) S.outfit[h] = null;
+  for (const g of S.guardados) for (const h of HUECOS) if (g[h] === p.id && TIPOS[p.tipo].hueco !== h) { g[h] = null; guardaGuardado(g); }
+  podaGuardados();
+  guardaPrenda(p); guardaPerfil();
+  dlgP.close();
+  pintaFig(); pintaHuecos(); pintaArmario();
+});
+$("#dp-eliminar").addEventListener("click", (e) => {
+  const b = e.currentTarget;
+  if (!b.dataset.ok) { b.dataset.ok = "1"; b.textContent = "Pulsa otra vez para eliminarla"; return; }
+  const id = form.id;
+  S.prendas = S.prendas.filter((p) => p.id !== id);
+  podaOutfit(); podaGuardados(); borraPrenda(id); guardaPerfil();
+  dlgP.close();
+  pintaFig(); pintaHuecos(); pintaArmario();
+});
+
+/* ----- añadir varias prendas con fotos ----- */
+const dlgL = $("#dlg-lote");
+let lote = 0;
+const MAX_LOTE = 12;
+$("#lote-fotos").addEventListener("change", async (e) => {
+  const pares = $("#lote-pares").checked;
+  const todas = [...(e.target.files || [])], cogidas = todas.slice(0, MAX_LOTE), sobran = todas.length - cogidas.length;
+  /* por parejas: cada prenda son dos fotos seguidas, frente y espalda */
+  const espaldas = [], files = [];
+  cogidas.forEach((fl, i) => { if (pares && i % 2) espaldas[files.length - 1] = fl; else files.push(fl); });
+  e.target.value = "";
+  if (!files.length) return;
+  const ficha = ++lote, filas = files.map(() => ({ estado: "En cola", nombre: "", foto: "", mal: false }));
+  let hechas = 0, nuevas = 0, sinVer = 0, sig = 0, ia = !!(sample && iaFotos), aviso = "";
+  const pinta = (fin) => {
+    if (ficha !== lote) return;
+    $("#dl-lista").innerHTML = filas.map((fl) => `<li><span class="mini-foto">${fl.foto ? `<img src="${esc(fl.foto)}" alt="">` : ""}</span><span><b>${esc(fl.nombre || "Foto")}</b><small${fl.mal ? ' class="mal"' : ""}>${esc(fl.estado)}</small></span></li>`).join("");
+    let t = fin ? `Listo: ${nuevas} ${nuevas === 1 ? "prenda añadida" : "prendas añadidas"}.` : `${hechas} de ${files.length}…`;
+    if (fin && sinVer) t += ` ${sinVer === 1 ? "Una quedó" : sinVer + " quedaron"} sin reconocer: están marcadas con «Revisar» en el armario.`;
+    if (fin && nuevas > sinVer) t += " Repasa que el tipo y el color estén bien.";
+    if (aviso) t += " " + aviso;
+    if (sobran > 0) t += ` Se cogen ${MAX_LOTE} por tanda: quedan ${sobran} para la siguiente.`;
+    $("#dl-progreso").textContent = t;
+  };
+  $("#dl-cerrar").textContent = "Parar";
+  pinta(false);
+  dlgL.showModal();
+  const hilo = async () => {
+    while (sig < files.length && ficha === lote) {
+      const k = sig++, fl = filas[k];
+      fl.estado = "Abriendo…"; pinta(false);
+      let r;
+      try { r = await leeFoto(files[k]); }
+      catch { fl.estado = "No se pudo abrir esta foto"; fl.mal = true; hechas++; pinta(false); continue; }
+      if (ficha !== lote) return;
+      fl.foto = r.foto;
+      let d = null;
+      if (ia && r.blob) {
+        fl.estado = "Mirando la foto…"; pinta(false);
+        try {
+          d = await reconoce(r);
+        } catch (err) {
+          if (err && err.code === "not_granted") { ia = false; iaFotos = false; aviso = "Sin permiso para usar Claude, así que el resto no se reconoce."; }
+          else if (err && err.code === "rate_limited") { ia = false; aviso = "Se alcanzó el límite de fotos seguidas, así que el resto no se reconoce."; }
+        }
+      }
+      if (ficha !== lote) return;
+      let conEspalda = false;
+      if (d && ia && espaldas[k]) {
+        fl.estado = "Mirando la espalda…"; pinta(false);
+        try { const r2 = await leeFoto(espaldas[k]); const t = r2.blob ? await reconoceEspalda(r2, d.tipo, d.manga) : null; if (t) { Object.assign(d, t); conEspalda = true; } }
+        catch (err) { if (err && (err.code === "not_granted" || err.code === "rate_limited")) ia = false; }
+        if (ficha !== lote) return;
+      }
+      const p = limpiaPrenda({ ...(d || { tipo: "camiseta", color: r.color, nombre: "Prenda sin revisar" }), id: nuevoId(), foto: r.foto, creado: Date.now() + k, revisar: !d });
+      S.prendas.push(p); guardaPrenda(p);
+      nuevas++; if (!d) sinVer++;
+      fl.nombre = p.nombre; fl.estado = d ? TIPOS[p.tipo].n + (espaldas[k] ? (conEspalda ? ", con espalda" : ", sin espalda: no se pudo recortar") : "") : "Sin reconocer"; fl.mal = !d;
+      hechas++; pinta(false); pintaArmario(); pintaHuecos();
+    }
+  };
+  await Promise.all([hilo(), hilo()]);
+  if (ficha === lote) { pinta(true); $("#dl-cerrar").textContent = "Cerrar"; }
+});
+$("#dl-cerrar").addEventListener("click", () => dlgL.close());
+dlgL.addEventListener("close", () => { lote++; });
+
+/* ----- prendas a partir de un vídeo ----- */
+const esperaEv = (el, ev, ms) => new Promise((ok, ko) => {
+  const t = setTimeout(() => { fin(); ko(new Error("tiempo")); }, ms);
+  const bien = () => { fin(); ok(); }, mal = () => { fin(); ko(new Error("video")); };
+  const fin = () => { clearTimeout(t); el.removeEventListener(ev, bien); el.removeEventListener("error", mal); };
+  el.addEventListener(ev, bien); el.addEventListener("error", mal);
+});
+async function abreVideo(file) {
+  const v = document.createElement("video");
+  v.muted = true; v.playsInline = true; v.preload = "auto";
+  const prueba = async (src) => {
+    v.src = src; v.load();
+    await esperaEv(v, "loadedmetadata", 20000);
+    if (v.readyState < 2) await esperaEv(v, "loadeddata", 20000);
+    /* algunos móviles no pintan fotogramas hasta que el vídeo arranca una vez */
+    try { await v.play(); v.pause(); } catch {}
+    if (!Number.isFinite(v.duration) || v.duration <= 0 || !v.videoWidth) throw new Error("video");
+  };
+  let url = "";
+  try { url = URL.createObjectURL(file); await prueba(url); }
+  catch (e1) {
+    /* si el visor no deja usar direcciones blob:, un vídeo corto aún se puede leer entero */
+    if (file.size > 30e6) throw e1;
+    const data = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = ko; r.readAsDataURL(file); });
+    await prueba(data);
+  }
+  return { v, cierra: () => { try { v.removeAttribute("src"); v.load(); if (url) URL.revokeObjectURL(url); } catch {} } };
+}
+async function fotograma(v, t, max) {
+  v.currentTime = clamp(t, 0, Math.max(0, v.duration - 0.05));
+  await esperaEv(v, "seeked", 8000);
+  const k = Math.min(1, max / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(v.videoWidth * k)); c.height = Math.max(1, Math.round(v.videoHeight * k));
+  c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+  return c;
+}
+/* Nitidez (varianza del laplaciano) y grises de un fotograma pequeño. */
+function mide(c) {
+  const w = 96, h = Math.max(8, Math.round(96 * c.height / c.width)), k = document.createElement("canvas");
+  k.width = w; k.height = h;
+  const g = k.getContext("2d"); g.drawImage(c, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data, gr = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) gr[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+  let s = 0, s2 = 0, n = 0;
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x, l = 4 * gr[i] - gr[i - 1] - gr[i + 1] - gr[i - w] - gr[i + w];
+    s += l; s2 += l * l; n++;
+  }
+  return { gr, nitidez: n ? s2 / n - (s / n) ** 2 : 0 };
+}
+const PROMPT_VIDEO = (n) => `Esta imagen es una hoja de contacto con ${n} fotogramas numerados (del 1 al ${n}, en orden) de un vídeo en el que alguien enseña prendas de ropa una tras otra, cada una por delante y, a veces, también por detrás. Agrupa los fotogramas por prenda, en el orden del vídeo. Para cada prenda elige el fotograma donde mejor se ve por delante (entera, extendida, nítida, sin manos que la tapen) y el mejor por detrás, o null si la espalda no aparece. Ignora los fotogramas movidos, de transición o sin prenda, y no repitas la misma prenda. Responde solo con un objeto JSON como este: {"prendas":[{"frente":2,"espalda":4},{"frente":7,"espalda":null}]}`;
+$("#lote-video").addEventListener("change", async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  const ficha = ++lote, vivo = () => ficha === lote, filas = [];
+  const pinta = (t) => {
+    if (!vivo()) return;
+    $("#dl-progreso").textContent = t;
+    $("#dl-lista").innerHTML = filas.map((fl) => `<li><span class="mini-foto">${fl.foto ? `<img src="${esc(fl.foto)}" alt="">` : ""}</span><span><b>${esc(fl.nombre)}</b><small${fl.mal ? ' class="mal"' : ""}>${esc(fl.estado)}</small></span></li>`).join("");
+  };
+  $("#dl-cerrar").textContent = "Parar";
+  pinta("Abriendo el vídeo…");
+  dlgL.showModal();
+  const acaba = (t) => { pinta(t); if (vivo()) $("#dl-cerrar").textContent = "Cerrar"; };
+  if (!sample || !iaFotos) return acaba("El vídeo necesita el reconocimiento de Claude, que ahora no está disponible. Puedes añadir las prendas con fotos.");
+  let vid;
+  try { vid = await abreVideo(file); }
+  catch { return acaba("No se pudo abrir el vídeo aquí. Prueba con uno más corto (menos de un minuto) o añade las prendas con fotos."); }
+  const v = vid.v;
+  try {
+    /* 1. recorrer el vídeo y medir cada instante: nitidez y cuánto se mueve */
+    const dur = v.duration, paso = Math.max(0.5, dur / 60), ms = [];
+    let previo = null;
+    for (let t = Math.min(0.3, dur / 2); t < dur && vivo(); t += paso) {
+      const c = await fotograma(v, t, 300), m = mide(c);
+      let mov = 0;
+      if (previo && previo.length === m.gr.length) { for (let i = 0; i < m.gr.length; i++) mov += Math.abs(m.gr[i] - previo[i]); mov /= m.gr.length; }
+      previo = m.gr;
+      ms.push({ t, c, nitidez: m.nitidez, mov });
+      pinta(`Mirando el vídeo… ${Math.round(100 * t / dur)} %`);
+    }
+    if (!vivo()) return;
+    if (ms.length < 2) return acaba("El vídeo es demasiado corto para sacar prendas.");
+    /* 2. por tramos, quedarse con el instante más nítido y más quieto */
+    const nMax = Math.max(...ms.map((m) => m.nitidez)) || 1, mMax = Math.max(...ms.map((m) => m.mov)) || 1;
+    const N = clamp(Math.floor(dur / 1.3), 2, 20), cand = [];
+    for (let i = 0; i < N; i++) {
+      const tramo = ms.filter((m) => m.t >= (dur * i) / N && m.t < (dur * (i + 1)) / N);
+      if (!tramo.length) continue;
+      cand.push(tramo.reduce((a, b) => (b.nitidez / nMax - 1.5 * b.mov / mMax > a.nitidez / nMax - 1.5 * a.mov / mMax ? b : a)));
+    }
+    /* 3. hoja de contacto numerada para que Claude agrupe por prenda y elija frente y espalda */
+    const W0 = cand[0].c.width, H0 = cand[0].c.height, cols = H0 > W0 ? 5 : 4, fil = Math.ceil(cand.length / cols);
+    const tw = Math.floor(Math.min(300, 1500 / cols, (1500 / fil) * (W0 / H0))), th = Math.round(tw * H0 / W0);
+    const hoja = document.createElement("canvas"); hoja.width = tw * cols; hoja.height = th * fil;
+    const hg = hoja.getContext("2d");
+    hg.fillStyle = "#111"; hg.fillRect(0, 0, hoja.width, hoja.height);
+    cand.forEach((m, i) => {
+      const x = (i % cols) * tw, y = Math.floor(i / cols) * th, r = Math.round(tw * 0.13);
+      hg.drawImage(m.c, x, y, tw, th);
+      hg.fillStyle = "#F2C12E"; hg.fillRect(x, y, r * 2.2, r * 1.6);
+      hg.fillStyle = "#111"; hg.font = `bold ${Math.round(r * 1.25)}px sans-serif`; hg.textBaseline = "middle"; hg.textAlign = "center";
+      hg.fillText(String(i + 1), x + r * 1.1, y + r * 0.85);
+    });
+    pinta("Eligiendo los mejores momentos de cada prenda…");
+    const hojaBlob = await new Promise((ok) => hoja.toBlob(ok, "image/jpeg", 0.85));
+    const j = await sample.json(PROMPT_VIDEO(cand.length), { images: [hojaBlob] });
+    if (!vivo()) return;
+    const num = (x) => (Number.isInteger(x) && x >= 1 && x <= cand.length ? x - 1 : null);
+    const grupos = (j && Array.isArray(j.prendas) ? j.prendas : []).map((g) => ({ f: num(g && g.frente), b: num(g && g.espalda) })).filter((g) => g.f !== null).slice(0, 10);
+    if (!grupos.length) return acaba("No se distinguieron prendas en el vídeo. Enseña cada una extendida y quieta un par de segundos, por delante y por detrás.");
+    grupos.forEach((g, i) => filas.push({ nombre: "Prenda " + (i + 1), estado: "En cola", foto: cand[g.f].c.toDataURL("image/jpeg", 0.6), mal: false }));
+    /* 4. cada prenda: fotograma a buen tamaño, reconocimiento y, si hay, espalda */
+    let nuevas = 0;
+    for (let i = 0; i < grupos.length && vivo(); i++) {
+      const g = grupos[i], fl = filas[i];
+      fl.estado = "Mirando la prenda…"; pinta(`Prenda ${i + 1} de ${grupos.length}…`);
+      try {
+        const r = await leeFoto(await fotograma(v, cand[g.f].t, 1024));
+        const d = await reconoce(r);
+        if (!vivo()) return;
+        if (!d) { fl.estado = "No se reconoció"; fl.mal = true; continue; }
+        let conEsp = false;
+        if (g.b !== null && g.b !== g.f) {
+          fl.estado = "Mirando la espalda…"; pinta(`Prenda ${i + 1} de ${grupos.length}…`);
+          try { const r2 = await leeFoto(await fotograma(v, cand[g.b].t, 1024)); const t = await reconoceEspalda(r2, d.tipo, d.manga); if (t) { Object.assign(d, t); conEsp = true; } } catch (err) { if (err && err.code) throw err; }
+          if (!vivo()) return;
+        }
+        const p = limpiaPrenda({ ...d, id: nuevoId(), foto: r.foto, creado: Date.now() + i });
+        S.prendas.push(p); guardaPrenda(p); nuevas++;
+        fl.nombre = p.nombre; fl.foto = r.foto; fl.estado = TIPOS[p.tipo].n + (conEsp ? ", con espalda" : g.b !== null ? ", sin espalda: no se pudo recortar" : "");
+        pintaArmario(); pintaHuecos();
+      } catch (err) {
+        fl.estado = "No se pudo procesar"; fl.mal = true;
+        if (err && (err.code === "not_granted" || err.code === "rate_limited")) { if (err.code === "not_granted") iaFotos = false; acaba(`${ERR_IA[err.code]} Se añadieron ${nuevas}.`); return; }
+      }
+    }
+    acaba(`Listo: ${nuevas} ${nuevas === 1 ? "prenda añadida" : "prendas añadidas"} desde el vídeo. Repasa que el tipo y el recorte estén bien.`);
+  } catch (err) {
+    acaba((err && ERR_IA[err.code]) || "Algo falló al leer el vídeo. Prueba con uno más corto o añade las prendas con fotos.");
+  } finally { vid.cierra(); }
+});
+
+/* ----- filtros del armario ----- */
+$("#f-q").addEventListener("input", (e) => { F.q = e.target.value; pintaArmario(); });
+$("#f-orden").addEventListener("change", (e) => { F.orden = e.target.value; pintaArmario(); });
+$("#f-estado").addEventListener("click", (e) => { const b = e.target.closest("[data-fe]"); if (!b) return; F.estado = b.dataset.fe; pintaArmario(); });
+
+/* ----- editor del recorte: mover a mano los puntos del contorno ----- */
+function piezasDe(tipo, manga) {
+  const hu = TIPOS[tipo].hueco;
+  if (hu === "arriba" || hu === "abrigo") return ["cuerpo"].concat(manga === "sin" || tipo === "tirantes" || tipo === "chaleco" ? [] : ["mangaIzq", "mangaDer"]);
+  if (tipo === "falda") return ["cuerpo"];
+  if (hu === "abajo") return ["piernaIzq", "piernaDer"];
+  return [];
+}
+const PIEZA_N = { cuerpo: "Cuerpo", mangaIzq: "Manga izquierda", mangaDer: "Manga derecha", piernaIzq: "Pierna izquierda", piernaDer: "Pierna derecha" };
+const PIEZA_C = { cuerpo: "#F2C12E", mangaIzq: "#4FC3F7", mangaDer: "#FF8A65", piernaIzq: "#4FC3F7", piernaDer: "#FF8A65" };
+const esp = (pts) => pts.map((q) => [1 - q[0], q[1]]);
+const MOLDE = {
+  cuerpo: [[0.25, 0.3], [0.42, 0.24], [0.58, 0.24], [0.75, 0.3], [0.78, 0.85], [0.22, 0.85]],
+  falda: [[0.3, 0.2], [0.7, 0.2], [0.8, 0.85], [0.2, 0.85]],
+  mangaIzq: [[0.25, 0.3], [0.14, 0.4], [0.06, 0.55], [0.14, 0.6], [0.2, 0.47], [0.24, 0.45]],
+  piernaIzq: [[0.25, 0.12], [0.5, 0.12], [0.5, 0.4], [0.46, 0.92], [0.2, 0.92]],
+};
+MOLDE.mangaDer = esp(MOLDE.mangaIzq); MOLDE.piernaDer = esp(MOLDE.piernaIzq);
+function contornoValido(v, k, tipo) {
+  const n = k === "cuerpo" ? (tipo === "falda" ? 4 : 6) : k.startsWith("manga") ? 6 : 5;
+  if (!Array.isArray(v)) return null;
+  let ps = v.map((q) => (Array.isArray(q) ? [Number(q[0]), Number(q[1])] : [NaN, NaN]));
+  if (!ps.every((q) => Number.isFinite(q[0]) && Number.isFinite(q[1]))) return null;
+  /* manga de 4 puntos [hombro, axila, puño axila, puño hombro] -> 6 */
+  if (k.startsWith("manga") && ps.length === 4) { const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; ps = [ps[0], m(ps[0], ps[3]), ps[3], ps[2], m(ps[1], ps[2]), ps[1]]; }
+  return ps.length === n ? ps.map((q) => [clamp(q[0], 0, 1), clamp(q[1], 0, 1)]) : null;
+}
+const dlgR = $("#dlg-recorte");
+let ed = null;
+function abreRecorte(lado) {
+  if (!form) return;
+  leeForm();
+  if (!lado) lado = form._lienzo ? "f" : "b";
+  const lienzo = lado === "f" ? form._lienzo : form._lienzoB, dados = (lado === "f" ? form._pts : form._ptsB) || {};
+  if (!lienzo) return;
+  const ks = piezasDe(form.tipo, form.manga), algo = ks.some((k) => contornoValido(dados[k], k, form.tipo));
+  ed = { lado, lienzo, ks, pts: {}, on: {}, vh: 1000 * lienzo.height / lienzo.width };
+  for (const k of ks) {
+    const v = contornoValido(dados[k], k, form.tipo);
+    ed.pts[k] = v || (k === "cuerpo" && form.tipo === "falda" ? MOLDE.falda : MOLDE[k]).map((q) => q.slice());
+    ed.on[k] = !!v || (!algo && !k.startsWith("manga"));
+  }
+  $("#rc-img").src = lienzo.toDataURL("image/jpeg", 0.75);
+  $("#rc-lado").hidden = !(form._lienzo && form._lienzoB);
+  document.querySelectorAll("#rc-lado button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lado === lado)));
+  pintaRecorte();
+  if (!dlgR.open) dlgR.showModal();
+}
+function pintaRecorte() {
+  $("#rc-piezas").innerHTML = ed.ks.map((k) => `<button data-pieza="${k}" aria-pressed="${ed.on[k]}" style="--c:${PIEZA_C[k]}">${PIEZA_N[k]}</button>`).join("");
+  const svg = $("#rc-svg");
+  svg.setAttribute("viewBox", `0 0 1000 ${f(ed.vh)}`);
+  svg.innerHTML = ed.ks.filter((k) => ed.on[k]).map((k) => {
+    const P = ed.pts[k].map((q) => [q[0] * 1000, q[1] * ed.vh]);
+    return `<polygon data-pol="${k}" points="${P.map((q) => f(q[0]) + "," + f(q[1])).join(" ")}" fill="${PIEZA_C[k]}" fill-opacity=".18" stroke="${PIEZA_C[k]}" stroke-width="5" stroke-linejoin="round"/>`
+      + P.map((q, i) => `<g data-k="${k}" data-i="${i}" class="asa"><circle cx="${f(q[0])}" cy="${f(q[1])}" r="62" fill="transparent"/><circle cx="${f(q[0])}" cy="${f(q[1])}" r="22" fill="${PIEZA_C[k]}" stroke="#17201D" stroke-width="5"/></g>`).join("");
+  }).join("");
+}
+(() => {
+  const svg = $("#rc-svg");
+  let asa = null;
+  const mueve = (e) => {
+    if (!asa || !ed) return;
+    const r = svg.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width, 0, 1), y = clamp((e.clientY - r.top) / r.height, 0, 1);
+    const k = asa.dataset.k, i = Number(asa.dataset.i);
+    ed.pts[k][i] = [x, y];
+    asa.querySelectorAll("circle").forEach((c) => { c.setAttribute("cx", f(x * 1000)); c.setAttribute("cy", f(y * ed.vh)); });
+    const pol = svg.querySelector(`[data-pol="${k}"]`);
+    if (pol) pol.setAttribute("points", ed.pts[k].map((q) => f(q[0] * 1000) + "," + f(q[1] * ed.vh)).join(" "));
+  };
+  svg.addEventListener("pointerdown", (e) => { const g = e.target.closest(".asa"); if (!g) return; asa = g; try { svg.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); });
+  svg.addEventListener("pointermove", mueve);
+  const suelta = () => { asa = null; };
+  svg.addEventListener("pointerup", suelta); svg.addEventListener("pointercancel", suelta);
+})();
+$("#rc-piezas").addEventListener("click", (e) => { const b = e.target.closest("[data-pieza]"); if (!b || !ed) return; ed.on[b.dataset.pieza] = !ed.on[b.dataset.pieza]; pintaRecorte(); });
+$("#rc-lado").addEventListener("click", (e) => { const b = e.target.closest("[data-lado]"); if (b && ed && b.dataset.lado !== ed.lado) abreRecorte(b.dataset.lado); });
+$("#rc-cancelar").addEventListener("click", () => dlgR.close());
+dlgR.addEventListener("close", () => { ed = null; });
+$("#dp-recorte").addEventListener("click", () => abreRecorte());
+$("#rc-aplicar").addEventListener("click", () => {
+  if (!ed || !form) return;
+  const j = {};
+  for (const k of ed.ks) j[k] = ed.on[k] ? ed.pts[k] : null;
+  const t = texturas(j, ed.lienzo, form.tipo);
+  if (ed.lado === "f") {
+    Object.assign(form, { tex: t.tex, texM: t.texM, texP: t.texP, colorTela: t.colorTela || form.colorTela || "", _pts: j });
+    if (hayFoto(t)) { form.patron = "foto"; form.logos = []; } else if (form.patron === "foto") form.patron = "liso";
+  } else Object.assign(form, { texB: t.tex, texMB: t.texM, texPB: t.texP, _ptsB: j });
+  dlgR.close();
+  escribeForm();
+  $("#dp-estado").textContent = hayFoto(t) ? "Recorte aplicado. Guarda la prenda para conservarlo." : "No quedó ninguna pieza marcada, así que va sin foto.";
+});
+
+/* ----- guía de primer uso ----- */
+const dlgG = $("#dlg-guia");
+function abreGuia() { dlgG.showModal(); try { localStorage.setItem("armario.guia", "1"); } catch {} }
+dlgG.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-guia]"); if (!b) return;
+  dlgG.close();
+  if (b.dataset.guia === "medidas") location.hash = "#medidas";
+  if (b.dataset.guia === "prenda") { location.hash = "#armario"; abrePrenda(null); }
+  if (b.dataset.guia === "ejemplos") cargaEjemplos();
+});
+document.querySelectorAll("[data-ver-guia]").forEach((b) => b.addEventListener("click", abreGuia));
+
+/* ----- diario: lo que te pones cada día ----- */
+function pintaDiario() {
+  const ids = HUECOS.map((h) => S.outfit[h]).filter(Boolean), e = S.diario.find((x) => x.f === hoy());
+  const igual = e && e.ids.length === ids.length && e.ids.every((x) => ids.includes(x));
+  const b = $("#hoy");
+  b.disabled = !ids.length || !!igual || HUECOS.some((h) => IDEAS[h]);
+  b.textContent = igual ? "Apuntado para hoy" : e ? "Cambiar lo apuntado hoy por esto" : "Hoy me pongo esto";
+  const ult = S.diario.slice(-5).reverse();
+  $("#diario-b").hidden = !ult.length;
+  $("#diario").innerHTML = ult.map((x) => {
+    const d = diasDesde(x.f), cuando = d === 0 ? "Hoy" : d === 1 ? "Ayer" : new Date(x.f + "T12:00").toLocaleDateString("es", { weekday: "short", day: "numeric" });
+    const n = x.ids.map((id) => prenda(id)).filter(Boolean).map((p) => p.nombre.toLowerCase());
+    return `<li><b>${esc(cuando)}</b> ${esc(n.length ? n.join(", ") : "prendas que ya no están en el armario")}</li>`;
+  }).join("");
+}
+$("#hoy").addEventListener("click", () => {
+  const ids = HUECOS.map((h) => S.outfit[h]).filter(Boolean); if (!ids.length) return;
+  S.diario = limpiaDiario(S.diario.filter((x) => x.f !== hoy()).concat([{ f: hoy(), ids }]));
+  guardaPerfil(); pintaDiario();
+});
+
+/* ----- plan de la semana ----- */
+const dlgW = $("#dlg-plan");
+let plan = [];
+function haceplan() {
+  const evita = new Set(); plan = [];
+  for (let i = 0; i < 7; i++) {
+    const r = recomienda(evita); if (!r) break;
+    for (const h of ["arriba", "abajo"]) if (r.outfit[h]) evita.add(r.outfit[h]);
+    const d = new Date(); d.setDate(d.getDate() + i);
+    const dia = i === 0 ? "Hoy" : i === 1 ? "Mañana" : d.toLocaleDateString("es", { weekday: "long" }).replace(/^./, (c) => c.toUpperCase());
+    plan.push({ dia, outfit: r.outfit });
+  }
+  $("#pl-sub").textContent = plan.length ? `Para ${OCASIONES[S.ocasion].toLowerCase()} a ${S.temp} °C, intentando no repetir prendas. Cambia la ocasión o la temperatura en el probador y vuelve a pedirlo.` : "Hace falta al menos una prenda de arriba y una de abajo disponibles.";
+  $("#pl-lista").innerHTML = plan.map((x, i) => `<li><span class="pl-fig">${figMini(x.outfit)}</span><span><b>${esc(x.dia)}</b><small>${esc(HUECOS.map((h) => prenda(x.outfit[h])).filter(Boolean).map((p) => p.nombre).join(", "))}</small><button class="probar" data-plan="${i}">Ponérmelo</button></span></li>`).join("");
+  $("#pl-guardar").disabled = !plan.length; $("#pl-guardar").textContent = "Guardar todos como outfits";
+}
+$("#plan").addEventListener("click", () => { haceplan(); dlgW.showModal(); });
+$("#pl-otra").addEventListener("click", haceplan);
+$("#pl-cerrar").addEventListener("click", () => dlgW.close());
+$("#pl-lista").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-plan]"); if (!b) return;
+  const x = plan[Number(b.dataset.plan)]; if (!x) return;
+  S.outfit = { ...x.outfit }; sinIdeas(); S.nota = `Plan de la semana: ${x.dia.toLowerCase()}.`;
+  guardaPerfil(); dlgW.close(); pintaFig(); pintaHuecos(); pintaArmario();
+});
+$("#pl-guardar").addEventListener("click", (e) => {
+  let n = 0;
+  for (const x of plan) {
+    if (S.guardados.some((g) => firma(g) === firma(x.outfit))) continue;
+    const g = limpiaGuardado({ ...x.outfit, id: nuevoId(), nombre: x.dia, creado: Date.now() + n });
+    if (g) { S.guardados.push(g); guardaGuardado(g); n++; }
+  }
+  e.currentTarget.disabled = true; e.currentTarget.textContent = n ? `${n} guardados` : "Ya estaban guardados";
+  pintaGuardados();
+});
+
+/* ----- copia de seguridad ----- */
+let copiaLeida = null;
+const estCopia = (t) => { $("#copia-estado").textContent = t; };
+$("#copia").addEventListener("click", async () => {
+  const datos = JSON.stringify({ app: "armario", v: 1, fecha: hoy(), medidas: S.medidas, prendas: S.prendas, guardados: S.guardados, diario: S.diario, outfit: S.outfit, ocasion: S.ocasion, temp: S.temp });
+  const nombre = `armario-${hoy()}.json`, blob = new Blob([datos], { type: "application/json" });
+  estCopia("Preparando la copia…");
+  try {
+    const dl = window.claude && claude.use ? await claude.use("downloads") : null;
+    if (dl) { await dl.save({ filename: nombre, data: blob }); estCopia(`Copia guardada: ${S.prendas.length} prendas.`); return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+    estCopia("Copia enviada a tus descargas.");
+  } catch (err) {
+    estCopia(err && err.code === "declined" ? "No se guardó la copia." : "No se pudo guardar la copia desde aquí.");
+  }
+});
+$("#copia-in").addEventListener("change", async (e) => {
+  const file = e.target.files && e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  $("#copia-op").hidden = true; copiaLeida = null;
+  try {
+    const d = JSON.parse(await file.text());
+    if (!d || d.app !== "armario" || !Array.isArray(d.prendas)) throw 0;
+    copiaLeida = d;
+    estCopia(`La copia${d.fecha ? " del " + d.fecha : ""} tiene ${d.prendas.length} prendas. ¿Qué hago con ella?`);
+    $("#copia-op").hidden = false;
+  } catch { estCopia("Ese archivo no es una copia de este armario."); }
+});
+$("#copia-op").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-copia]"); if (!b || !copiaLeida) return;
+  const d = copiaLeida; copiaLeida = null; $("#copia-op").hidden = true;
+  const nuevas = d.prendas.map(limpiaPrenda).filter(Boolean), nuevosG = (d.guardados || []).map(limpiaGuardado).filter(Boolean);
+  if (b.dataset.copia === "sustituir") {
+    for (const p of S.prendas) borraPrenda(p.id);
+    for (const g of S.guardados) borraGuardado(g.id);
+    S.prendas = []; S.guardados = []; sinIdeas();
+    aplica({ medidas: d.medidas, diario: d.diario, outfit: d.outfit, ocasion: d.ocasion, temp: d.temp });
+  }
+  const tengo = new Set(S.prendas.map((p) => p.id)), tengoG = new Set(S.guardados.map((g) => g.id));
+  let n = 0;
+  for (const p of nuevas) if (!tengo.has(p.id)) { S.prendas.push(p); guardaPrenda(p); n++; }
+  for (const g of nuevosG) if (!tengoG.has(g.id)) { S.guardados.push(g); guardaGuardado(g); }
+  if (b.dataset.copia === "sustituir" && d.outfit) for (const h of HUECOS) S.outfit[h] = typeof d.outfit[h] === "string" ? d.outfit[h] : null;
+  podaOutfit(); podaGuardados(); guardaPerfil(); pintaTodo();
+  estCopia(b.dataset.copia === "sustituir" ? `Armario recuperado: ${n} prendas.` : `${n} ${n === 1 ? "prenda añadida" : "prendas añadidas"} desde la copia.`);
+});
+
+/* ----- prendas de ejemplo ----- */
+const EJEMPLOS = [
+  ["Camiseta blanca", "camiseta", "#f0eee6", "liso", "regular", 1, "informal"],
+  ["Camiseta marinera", "camiseta", "#f0eee6", "rayas", "regular", 1, "informal"],
+  ["Camiseta técnica verde", "camiseta", "#2f7f6e", "liso", "ajustado", 1, "deportivo"],
+  ["Camiseta de tirantes negra", "tirantes", "#23262b", "liso", "ajustado", 1, "deportivo"],
+  ["Polo verde botella", "polo", "#1f5a45", "liso", "regular", 1, "arreglado"],
+  ["Camisa azul claro", "camisa", "#a9c2e0", "liso", "regular", 2, "arreglado"],
+  ["Jersey granate", "jersey", "#7d2a35", "liso", "regular", 3, "arreglado"],
+  ["Sudadera gris", "sudadera", "#9a9da3", "liso", "holgado", 2, "deportivo"],
+  ["Vaqueros", "pantalon", "#33507a", "liso", "regular", 2, "informal"],
+  ["Chinos beige", "pantalon", "#c2ab85", "liso", "ajustado", 2, "arreglado"],
+  ["Pantalón corto negro", "corto", "#23262b", "liso", "regular", 1, "deportivo"],
+  ["Chaqueta azul marino", "chaqueta", "#232f48", "liso", "regular", 2, "arreglado"],
+  ["Abrigo camel", "abrigo", "#b08a5f", "liso", "regular", 3, "formal"],
+  ["Chaleco verde oliva", "chaleco", "#4b5a3c", "liso", "regular", 2, "informal"],
+  ["Zapatillas blancas", "zapatillas", "#ecebe6", "liso", "regular", 2, "informal"],
+  ["Zapatillas de correr", "zapatillas", "#d2452f", "liso", "regular", 1, "deportivo"],
+  ["Zapatos marrones", "zapatos", "#5b3a25", "liso", "regular", 2, "arreglado"],
+  ["Botas negras", "botas", "#26221f", "liso", "regular", 3, "informal"],
+  ["Sandalias marrones", "sandalias", "#6b4a2d", "liso", "regular", 1, "informal"],
+  ["Bufanda gris", "bufanda", "#8f949b", "rayas", "regular", 3, "informal"],
+  ["Gorra azul", "gorra", "#23304a", "liso", "regular", 1, "informal"],
+];
+/* ejemplos que todavía no están en el armario (por nombre y tipo) */
+function ejemplosQueFaltan() {
+  return EJEMPLOS.filter(([nombre, tipo]) => !S.prendas.some((p) => p.nombre === nombre && p.tipo === tipo));
+}
+function cargaEjemplos() {
+  const t = Date.now(), vacio = !S.prendas.length;
+  ejemplosQueFaltan().forEach(([nombre, tipo, color, patron, corte, abrigo, estilo], i) => {
+    const p = limpiaPrenda({ id: nuevoId() + i, nombre, tipo, color, patron, corte, abrigo, estilo, creado: t + i });
+    S.prendas.push(p); guardaPrenda(p);
+  });
+  /* solo viste el maniquí si el armario estaba vacío; si no, respeta lo que llevas */
+  if (vacio) { const r = recomienda(); if (r) { S.outfit = r.outfit; S.nota = r.nota; } }
+  guardaPerfil(); pintaTodo();
+}
+
+/* ----- eventos generales ----- */
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-accion],[data-hueco],[data-oc],[data-editar],[data-probar],[data-paso],[data-modo],[data-poner-g],[data-quitar-g]");
+  if (!t) return;
+  if (t.dataset.modo) {
+    S.modo = t.dataset.modo; lsSave(); pintaFig();
+    if (t.dataset.modo === "3d" && S.modo !== "3d") { S.nota = "Este dispositivo no puede mostrar la vista 3D."; pintaFig(); }
+    return;
+  }
+  if (t.dataset.ponerG) {
+    const g = S.guardados.find((x) => x.id === t.dataset.ponerG); if (!g) return;
+    for (const h of HUECOS) S.outfit[h] = g[h] && prenda(g[h]) ? g[h] : null;
+    sinIdeas(); S.nota = ""; guardaPerfil(); pintaFig(); pintaHuecos(); pintaArmario();
+    if (window.matchMedia("(max-width: 879px)").matches) $(".stage").scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    return;
+  }
+  if (t.dataset.quitarG) {
+    if (!t.dataset.ok) { t.dataset.ok = "1"; t.textContent = "¿Seguro?"; return; }
+    S.guardados = S.guardados.filter((x) => x.id !== t.dataset.quitarG);
+    borraGuardado(t.dataset.quitarG); pintaGuardados();
+    return;
+  }
+  if (t.dataset.accion === "nueva") return abrePrenda(null);
+  if (t.dataset.accion === "ejemplos") return cargaEjemplos();
+  if (t.dataset.accion === "vaciar") {
+    if (!t.dataset.ok) { t.dataset.ok = "1"; t.textContent = "Pulsa otra vez para borrar todas las prendas"; return; }
+    const ids = S.prendas.map((p) => p.id);
+    S.prendas = []; podaOutfit(); podaGuardados(); S.nota = "";
+    ids.forEach(borraPrenda); guardaPerfil(); pintaTodo();
+    return;
+  }
+  if (t.dataset.hueco) return abreElegir(t.dataset.hueco);
+  if (t.dataset.oc) { S.ocasion = t.dataset.oc; guardaPerfil(); pintaControles(); return; }
+  if (t.dataset.editar) return abrePrenda(prenda(t.dataset.editar));
+  if (t.dataset.probar) { const p = prenda(t.dataset.probar); if (p) pon(p, true); return; }
+  if (t.dataset.paso) {
+    const k = t.dataset.m;
+    S.medidas[k] = clamp(S.medidas[k] + Number(t.dataset.paso), ...MEDIDAS_LIM[k]);
+    $("#m-" + k).value = S.medidas[k]; $("#mv-" + k).textContent = S.medidas[k] + " cm";
+    guardaPerfil(); pintaFig();
+  }
+});
+$("#medidas").addEventListener("input", (e) => {
+  const k = e.target.dataset.m; if (!k) return;
+  S.medidas[k] = Number(e.target.value);
+  $("#mv-" + k).textContent = S.medidas[k] + " cm";
+  guardaPerfil(); pintaFig();
+});
+$("#temp").addEventListener("input", (e) => { S.temp = Number(e.target.value); $("#temp-v").textContent = S.temp + " °C"; guardaPerfil(); });
+$("#recomendar").addEventListener("click", () => {
+  const r = recomienda();
+  if (!r) { S.nota = "Hace falta al menos una prenda de arriba y una de abajo, o un vestido. Añádelas en Armario."; }
+  else { S.outfit = r.outfit; S.nota = r.nota; sinIdeas(); guardaPerfil(); }
+  pintaFig(); pintaHuecos(); pintaArmario();
+  if (window.matchMedia("(max-width: 879px)").matches) $(".stage").scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
+$("#gira").addEventListener("click", () => { S.espalda = !S.espalda; pintaFig(); });
+window.addEventListener("hashchange", ruta);
+
+/* ---------- Arranque ---------- */
+aplica(lsLoad());
+ruta();
+pintaTodo();
+try { S.usado = (localStorage.getItem(LS) || "").length; } catch {}
+pintaDonde();
+let vista1 = false;
+try { vista1 = !localStorage.getItem("armario.guia"); } catch {}
+if (vista1 && !S.prendas.length) abreGuia();
+conectaNube();
+conectaIA();
+
+</script>
+</body>
+</html>
+
+</body></html>
